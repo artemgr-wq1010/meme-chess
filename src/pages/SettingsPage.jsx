@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import {
   Check,
   Database,
+  Download,
   Gamepad2,
   Palette,
   Play,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -16,6 +18,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/version.js';
+import { applyPendingOta, checkForOtaUpdate } from '../lib/otaUpdater.js';
+import { useOtaState } from '../utils/useOtaState.js';
 import {
   COLORS,
   PIECE_SETS,
@@ -175,6 +179,7 @@ function VolumeSliderRow({
 export function SettingsPage() {
   const { settings, updateSettings, resetSettings } = useSettings();
   const { themeId, theme: activeBoardTheme, setBoardTheme } = useBoardTheme();
+  const ota = useOtaState();
 
   const [puzzleProgress, setPuzzleProgress] = useState(() =>
     loadPuzzleProgress()
@@ -740,19 +745,88 @@ export function SettingsPage() {
         </SettingsSection>
       </div>
 
-      {/* Footer: Privacy Policy link + App Version */}
-      <footer className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-main)] pt-5 pb-4 text-xs text-[var(--text-muted)]">
-        <Link
-          to="/privacy"
-          className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-        >
-          <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <span>Политика конфиденциальности</span>
-        </Link>
+      {/* Footer: Privacy Policy link + App Version + Native Android OTA controls */}
+      <footer className="mt-2 flex flex-col gap-3 border-t border-[var(--border-main)] pt-5 pb-4 text-xs text-[var(--text-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to="/privacy"
+            className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>Политика конфиденциальности</span>
+          </Link>
 
-        <span className="font-mono text-[11px] text-[var(--text-muted)]">
-          {APP_NAME} · Версия {APP_VERSION}
-        </span>
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            {APP_NAME} · Версия {ota.isNative ? ota.currentVersion : APP_VERSION}
+          </span>
+        </div>
+
+        {ota.isNative && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] px-3.5 py-2.5">
+            <div className="min-w-0 flex-1">
+              {ota.status === 'ready_to_restart' ? (
+                <span className="font-medium text-[var(--text-main)]">
+                  Обновление {ota.availableVersion} загружено и готово к установке
+                </span>
+              ) : ota.status === 'native_update_required' ? (
+                <span className="text-[var(--text-secondary)]">
+                  Доступна крупная версия — обновите игру в RuStore
+                </span>
+              ) : ota.status === 'up_to_date' && ota.wasManual ? (
+                <span className="text-[var(--text-secondary)]">
+                  Установлена последняя версия
+                </span>
+              ) : ota.status === 'downloading' ? (
+                <span className="text-[var(--text-secondary)]">
+                  Загрузка обновления {ota.availableVersion}...
+                </span>
+              ) : ota.status === 'error' && ota.error ? (
+                <span className="text-[#dc2626]">{ota.error}</span>
+              ) : (
+                <span className="text-[var(--text-secondary)]">
+                  Обновления по воздуху (текущая: {ota.currentVersion})
+                </span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {ota.status === 'ready_to_restart' ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => applyPendingOta(ota.pendingBundleId)}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Перезапустить для версии {ota.availableVersion}</span>
+                </Button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={
+                    ota.status === 'checking' || ota.status === 'downloading'
+                  }
+                  onClick={() => checkForOtaUpdate({ manual: true })}
+                  className="font-display inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 text-[var(--accent)] ${
+                      ota.status === 'checking' || ota.status === 'downloading'
+                        ? 'animate-spin'
+                        : ''
+                    }`}
+                  />
+                  <span>
+                    {ota.status === 'checking'
+                      ? 'Проверка...'
+                      : ota.status === 'downloading'
+                        ? 'Загрузка...'
+                        : 'Проверить обновления'}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </footer>
     </section>
   );

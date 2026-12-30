@@ -13,6 +13,7 @@ import {
   registerNativeBackHandler,
   syncNativeStatusBar,
 } from './lib/nativeAndroid.js';
+import { initOtaUpdater } from './lib/otaUpdater.js';
 import { useSettings } from './utils/useSettings.js';
 import {
   CardsPage,
@@ -37,6 +38,11 @@ function NativeAndroidBridge() {
   useEffect(() => {
     pathnameRef.current = location.pathname;
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isNativeAndroid()) return undefined;
+    return initOtaUpdater();
+  }, []);
 
   useEffect(() => {
     if (!isNativeAndroid()) return;

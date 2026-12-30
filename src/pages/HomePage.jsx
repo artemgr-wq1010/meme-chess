@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bot,
+  Download,
   Globe,
   Layers,
   Radio,
@@ -22,10 +23,12 @@ import {
   loadActiveOnlineGame,
   verifyActiveOnlineGame,
 } from '../lib/onlineGame.js';
+import { applyPendingOta } from '../lib/otaUpdater.js';
 import { isOnlineConfigured } from '../lib/supabase.js';
 import { useBoardTheme } from '../utils/boardThemes.js';
 import { getCategoryTheme } from '../utils/categoryTheme.js';
 import { getTimeControlById } from '../utils/timeControls.js';
+import { useOtaState } from '../utils/useOtaState.js';
 import { usePlayerProfile } from '../utils/usePlayerProfile.js';
 import { useSettings } from '../utils/useSettings.js';
 import { Button, ChessPieceIcon } from '../components/index.js';
@@ -255,6 +258,7 @@ export function HomePage() {
   const { theme: boardTheme } = useBoardTheme();
   const { settings } = useSettings();
   const { profile } = usePlayerProfile();
+  const ota = useOtaState();
   const [activeOnlineGame, setActiveOnlineGame] = useState(() =>
     isOnlineConfigured ? loadActiveOnlineGame() : null
   );
@@ -274,6 +278,28 @@ export function HomePage() {
 
   return (
     <div className="flex flex-1 flex-col justify-center py-2 sm:py-4">
+      {ota.isNative && ota.status === 'ready_to_restart' && (
+        <div
+          role="status"
+          className="mb-4 flex flex-col justify-between gap-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2.5 sm:flex-row sm:items-center"
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Download className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+            <p className="truncate text-xs font-semibold text-[var(--text-main)] sm:text-sm">
+              Обновление {ota.availableVersion} готово
+            </p>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => applyPendingOta(ota.pendingBundleId)}
+            className="shrink-0"
+          >
+            Перезапустить
+          </Button>
+        </div>
+      )}
+
       {activeOnlineGame && (
         <div
           role="region"

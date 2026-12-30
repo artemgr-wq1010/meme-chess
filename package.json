@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postbuild": "node scripts/build-ota.mjs",
     "preview": "vite preview",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android"
@@ -15,6 +16,7 @@
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/status-bar": "^9.0.4",
+    "@capgo/capacitor-updater": "^9.1.9",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
@@ -25,6 +27,7 @@
     "@capacitor/cli": "^9.2.1",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.4.0",
+    "adm-zip": "^0.7.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.6"
   }

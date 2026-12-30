@@ -7,7 +7,7 @@
 - **Стили:** Tailwind CSS 4 (`tailwindcss`, `@tailwindcss/vite`)
 - **Роутинг:** React Router 7 (`react-router-dom`)
 - **Онлайн-бэкенд:** Supabase (`@supabase/supabase-js`, Postgres RPC, Realtime) с безопасным фолбэком при отсутствии переменных окружения
-- **Android / RuStore:** Capacitor (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/app`, `@capacitor/status-bar`), нативный проект в `android/`
+- **Android / RuStore:** Capacitor 9 (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/app`, `@capacitor/status-bar`, `@capgo/capacitor-updater` для self-hosted OTA на Vercel), нативный проект в `android/`
 - **Движок:** собственный чистый JS-движок 8x8 в `src/engine/` (без `chess.js` и без зависимостей от React)
 - **Фигуры:** 3 открытых набора SVG из `lichess-org/lila` в `public/pieces/` — `cburnett` (по умолчанию), `merida/` и `staunty/` (по 12 валидных файлов) с мягкой тенью и автоматическим фолбэком на `cburnett`
 - **Звук:** гибридная система в `src/engine/sound.js` — кэшированное воспроизведение MP3 из `public/sounds/` (`move`, `capture`, `ability`, `meteor`, `cannon`, `brilliant`, `win`, `illegal`) + органический Web Audio API синтезатор (стук дерева, двойной щелчок, свуш + бас, рокот взрыва)
@@ -32,8 +32,11 @@
 .
 ├── index.html
 ├── package.json
-├── capacitor.config.json             # Конфигурация Capacitor (Android / RuStore, appName «Мемные шахматы», androidScheme https)
-├── vercel.json                       # SPA-роутинг на Vercel (rewrite всех маршрутов на /index.html)
+├── capacitor.config.json             # Конфигурация Capacitor (Android / RuStore, appName «Мемные шахматы», androidScheme https, CapacitorUpdater.autoUpdate=false)
+├── vercel.json                       # SPA-роутинг + CORS и no-cache заголовки для /ota-version.json и /ota-bundle.zip
+├── scripts/
+│   ├── build-ota.mjs                 # Сборка dist/ota-bundle.zip и dist/ota-version.json через adm-zip (только на Vercel или с --force)
+│   └── verifyPuzzles.mjs             # Автопроверка всех 12 задач
 ├── vite.config.js
 ├── PROJECT_STATE.md
 ├── android/                          # Нативный Android-проект Capacitor (portrait, INTERNET, versionName 1.0.0)
@@ -49,7 +52,8 @@
     ├── App.jsx                       # Роутинг: /, /play, /online, /puzzles, /puzzles/:puzzleId, /cards, /leaderboard, /settings, /privacy + NativeAndroidBridge
     ├── index.css                     # Палитра графита, скроллбар, анимации
     ├── config/
-    │   └── version.js                # APP_NAME, APP_VERSION (1.0.0), PUBLIC_SITE_URL и getPublicInviteBaseUrl()
+    │   ├── version.json              # Единый JSON-файл версий (version 1.0.0, minNativeVersion 1.0.0, publicSiteUrl)
+    │   └── version.js                # Реэкспорт APP_NAME, APP_VERSION, MIN_NATIVE_VERSION, PUBLIC_SITE_URL и getPublicInviteBaseUrl()
     ├── lib/
     │   ├── supabase.js               # Инициализация клиента Supabase и флаг isOnlineConfigured
     │   ├── avatarUtils.js            # Валидация (до 5 МБ), квадратный кроп 128x128 и сжатие аватара (WebP/JPEG <= 60 КБ)
@@ -57,7 +61,8 @@
     │   ├── onlineLobby.js            # Поиск игры (Quick Play), приватные комнаты по 4-значному коду, Realtime, поллинг и очистка при закрытии вкладки
     │   ├── onlineGame.js             # Живая синхронизация онлайн-партии: инициализация, ходы с move_count-защитой, драфт, реванш, Presence, сохранение активной партии
     │   ├── leaderboard.js            # Загрузка топ-50 из profiles, точный ранг игрока и последние онлайн-партии из games
-    │   └── nativeAndroid.js          # Нативное поведение Android: кнопка «Назад» (двойной клик для выхода на /) и StatusBar под тему
+    │   ├── nativeAndroid.js          # Нативное поведение Android: кнопка «Назад» (двойной клик для выхода на /) и StatusBar под тему
+    │   └── otaUpdater.js             # Self-hosted OTA-обновления (@capgo/capacitor-updater, notifyAppReady, semver, фоновая загрузка через next)
     ├── hooks/
     │   └── useOnlineGame.js          # React-хук живого онлайн-матча (роли, оптимистичные ходы, 4с поллинг, часы, драфт, сдача, реванш, снимки разбора)
     ├── utils/
@@ -68,6 +73,7 @@
     │   ├── categoryTheme.js          # Цветовое кодирование 5 категорий карт (градиенты, полоски, glow)
     │   ├── puzzleProgress.js         # Сохранение прогресса решённых задач в localStorage ({ solved, usedHint })
     │   ├── timeControls.js           # Режимы часов (1+0, 3+2, 5+0, Без таймера), localStorage и форматирование M:SS / M:SS.d
+    │   ├── useOtaState.js            # React-хук подписки на состояние OTA-обновлений (только нативный Android)
     │   ├── usePlayerProfile.js       # React-хук подписки на локальный/серверный профиль игрока
     │   ├── useSettings.js            # React-хук подписки на единое хранилище настроек (useSyncExternalStore)
     │   └── vfxSettings.js            # Флаг vfx_enabled (localStorage), prefers-reduced-motion, screenShake и 3 уровня тряски экрана
@@ -252,3 +258,14 @@
   - **Профиль и Supabase (`playerProfile.js`, `usePlayerProfile.js`, `leaderboard.js`, `schema.sql`):** поле `avatar_url` сохраняется локально в `localStorage` и синхронизируется с `profiles` в `ensureProfile()` (включая оффлайн-фолбэк с досинхронизацией при следующем входе), а также выбирается во всех запросах игроков (онлайн-матч, лобби, топ-50 рейтинга и история последних партий);
   - **Единый аватар и UI (`PlayerAvatar.jsx`, `ProfileEditor.jsx`, `PlayerPanel.jsx`, `GameOverModal.jsx`, `OnlinePlayView.jsx`, `OnlineLobbyPage.jsx`, `LeaderboardPage.jsx`, `SettingsPage.jsx`):** круглый аватар с `object-cover`, `shrink-0` и автоматическим фолбэком `onError` на цветной круг с первой буквой ника; загрузка/удаление фото и клик по самому превью аватара доступны в `/settings`, `/leaderboard` и `/online`;
   - **Выход из настройки партии (`PlayPage.jsx`, `MatchSetupModal.jsx`):** крестик в шапке, кнопка «Отмена», клавиша `Esc` и клик по фону теперь всегда доступны — если матч уже начат, окно закрывается, а при первом входе через «Играть» возвращает на главную `/`; пройдены проверки `avatarUtils.js`, `verifyPuzzles.mjs` (12/12) и `npm run build` (2411 модулей).
+- [x] Финализирована конфигурация Android / RuStore (`version.json` + обновление `/privacy`):
+  - создан единый `src/config/version.json` (`version: "1.0.0"`, `minNativeVersion: "1.0.0"`, `publicSiteUrl: "https://meme-chess-omega.vercel.app"`) и реэкспорт `APP_VERSION`, `MIN_NATIVE_VERSION`, `PUBLIC_SITE_URL` в `src/config/version.js`;
+  - в `PrivacyPage.jsx` добавлено явное упоминание загружаемого пользователем аватара и его удаления;
+  - подтверждено наличие `.env.local` и попадание ключей Supabase в собранный и синхронизированный Android-бандл, успешно выполнен `npm run android:sync` (0 ошибок).
+- [x] Подключены **self-hosted OTA-обновления** для Android через `@capgo/capacitor-updater` (`9.1.9`, ручной режим на базе Vercel):
+  - установлены `@capgo/capacitor-updater@9.1.9` (совместим с `@capacitor/core@9.2.1`) и `adm-zip` (devDependencies); в `capacitor.config.json` добавлен `plugins.CapacitorUpdater.autoUpdate: false`;
+  - создан `scripts/build-ota.mjs` и подключён как `postbuild` в `package.json`: выполняется строго при `VERCEL=1` или `--force` (при локальном `npm run build` / `android:sync` архив не создаётся и не попадает в APK), упаковывает `dist/` с `index.html` в корне архива (без вложенной папки `dist/` и без самовключения) в `dist/ota-bundle.zip` и генерирует `dist/ota-version.json`;
+  - в `vercel.json` сохранены SPA-rewrites и добавлены заголовки `Access-Control-Allow-Origin: *` и `Cache-Control` (`no-cache, no-store, must-revalidate` для `/ota-version.json`, `no-cache, must-revalidate` для `/ota-bundle.zip`);
+  - реализован `src/lib/otaUpdater.js` + `src/utils/useOtaState.js` и подключён в `App.jsx`: работает только при `Capacitor.isNativePlatform() === true`, сразу при старте вызывает `CapacitorUpdater.notifyAppReady()`, проверяет `ota-version.json` через ~2 сек после запуска и при возврате из фона (не чаще раза в 5 минут), сравнивает версии числовым semver (`1.0.10 > 1.0.9`), проверяет `minNativeVersion` через `App.getInfo()`, скачивает совместимые обновления через `download()` и ставит в очередь через `next()` без принудительной перезагрузки посреди партии;
+  - внизу `SettingsPage.jsx` (только на Android) добавлены текущая версия бандла, кнопка «Проверить обновления», кнопка «Перезапустить для версии X.X.X», статус «Установлена последняя версия» и уведомление об обновлении через RuStore при `native_update_required`; на `HomePage.jsx` добавлена ненавязчивая плашка «Обновление X.X.X готово — Перезапустить» (не мешает `/play`);
+  - пройдены все проверки: `compareSemver` (`SEMVER_OK`), локальный `npm run build` (`LOCAL_BUILD_NO_OTA_OK`), `node scripts/build-ota.mjs --force` (51 файл, 389.5 КБ, `OTA_ZIP_STRUCTURE_OK`), чистый `npm run android:sync` (3 плагина Android, `ANDROID_APK_CLEAN_OK`) и `node scripts/verifyPuzzles.mjs` (12/12).
