@@ -3,7 +3,7 @@ import { COLORS, MAX_ENERGY } from '../engine/index.js';
 import { getBotIcon } from '../utils/botIcons.js';
 import { formatClockMs } from '../utils/timeControls.js';
 import { ChessPieceIcon } from './ChessPieceIcon.jsx';
-import { getInitials } from './ProfileEditor.jsx';
+import { PlayerAvatar } from './PlayerAvatar.jsx';
 
 export function PlayerPanel({
   color,
@@ -12,6 +12,7 @@ export function PlayerPanel({
   botProfile = null,
   rating = null,
   avatarColor = null,
+  avatarUrl = null,
   onlineStatus = null,
   subtitle = null,
   isActive = false,
@@ -45,29 +46,35 @@ export function PlayerPanel({
     >
       {/* Left: Avatar + Name/Rating + Captured silhouettes */}
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-        <div
-          aria-hidden="true"
-          style={avatarColor ? { backgroundColor: avatarColor } : undefined}
-          className={[
-            'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-all sm:h-9 sm:w-9',
-            avatarColor
-              ? 'border-black/25 text-white'
-              : isWhite
+        {avatarColor || avatarUrl ? (
+          <PlayerAvatar
+            username={label}
+            avatarColor={avatarColor}
+            avatarUrl={avatarUrl}
+            size="sm"
+            className={[
+              'sm:h-9 sm:w-9 transition-all',
+              isActive
+                ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-card)]'
+                : '',
+            ].join(' ')}
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className={[
+              'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-all sm:h-9 sm:w-9',
+              isWhite
                 ? 'border-[#b8b3a8] bg-[#f3f1ed] text-[#1c1a17]'
                 : 'border-[#57524b] bg-[#262421] text-[#f3f1ed]',
-            isActive
-              ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-card)]'
-              : '',
-          ].join(' ')}
-        >
-          {avatarColor ? (
-            <span className="font-display text-xs font-extrabold leading-none select-none sm:text-sm">
-              {getInitials(label)}
-            </span>
-          ) : (
+              isActive
+                ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-card)]'
+                : '',
+            ].join(' ')}
+          >
             <AvatarIcon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2} />
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 sm:gap-2">

@@ -13,8 +13,8 @@ export function usePlayerProfile() {
     getLocalProfile
   );
 
-  const saveProfile = useCallback(async ({ username, avatarColor }) => {
-    return ensureProfile({ username, avatarColor });
+  const saveProfile = useCallback(async (overrides) => {
+    return ensureProfile(overrides);
   }, []);
 
   const updateLocal = useCallback((partial) => updateLocalProfile(partial), []);

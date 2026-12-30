@@ -45,6 +45,7 @@ function normalizeLeaderRow(row, rank) {
     rank,
     username: row.username || 'Игрок',
     avatarColor: row.avatar_color || '#3b82f6',
+    avatarUrl: row.avatar_url ?? null,
     rating: Number(row.rating) || 1000,
     bestRating: Number(row.best_rating) || 1000,
     wins,
@@ -89,7 +90,7 @@ export async function fetchLeaderboardData(playerId) {
       supabase
         .from('profiles')
         .select(
-          'id, username, avatar_color, rating, best_rating, wins, losses, draws, games_played, brilliant_count'
+          'id, username, avatar_color, avatar_url, rating, best_rating, wins, losses, draws, games_played, brilliant_count'
         )
         .gt('games_played', 0)
         .order('rating', { ascending: false })
@@ -142,6 +143,7 @@ export async function fetchLeaderboardData(playerId) {
           rank: myRank,
           username: syncedProfile.username,
           avatarColor: syncedProfile.avatarColor,
+          avatarUrl: syncedProfile.avatarUrl ?? null,
           rating: syncedProfile.rating,
           bestRating: syncedProfile.bestRating,
           wins: syncedProfile.wins,
@@ -170,7 +172,7 @@ export async function fetchLeaderboardData(playerId) {
     if (opponentIds.length > 0) {
       const { data: oppProfiles } = await supabase
         .from('profiles')
-        .select('id, username, avatar_color, rating')
+        .select('id, username, avatar_color, avatar_url, rating')
         .in('id', opponentIds);
 
       for (const opp of oppProfiles || []) {
@@ -200,6 +202,7 @@ export async function fetchLeaderboardData(playerId) {
         myColor,
         opponentName: opp?.username || 'Соперник',
         opponentAvatarColor: opp?.avatar_color || '#64748b',
+        opponentAvatarUrl: opp?.avatar_url ?? null,
         opponentRating: opp?.rating ?? null,
         outcome,
         isRated: Boolean(g.is_rated),

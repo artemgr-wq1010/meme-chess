@@ -1,3 +1,4 @@
+import { isValidAvatarUrl } from './avatarUtils.js';
 import { isOnlineConfigured, supabase } from './supabase.js';
 
 const PROFILE_STORAGE_KEY = 'meme_chess_player_profile_v1';
@@ -63,11 +64,14 @@ function normalizeProfile(raw) {
   const avatarColor = AVATAR_COLORS.includes(raw?.avatarColor)
     ? raw.avatarColor
     : DEFAULT_AVATAR_COLOR;
+  const rawAvatarUrl = raw?.avatarUrl ?? raw?.avatar_url ?? null;
+  const avatarUrl = isValidAvatarUrl(rawAvatarUrl) ? rawAvatarUrl : null;
 
   return Object.freeze({
     id,
     username,
     avatarColor,
+    avatarUrl,
     isCustomUsername: Boolean(raw?.isCustomUsername),
     rating: Number.isFinite(Number(raw?.rating)) ? Number(raw.rating) : 1000,
     bestRating: Number.isFinite(Number(raw?.bestRating))
@@ -179,6 +183,11 @@ export async function ensureProfile(overrides = null) {
     if (typeof overrides.avatarColor === 'string') {
       nextFields.avatarColor = overrides.avatarColor;
     }
+    if ('avatarUrl' in overrides) {
+      nextFields.avatarUrl = isValidAvatarUrl(overrides.avatarUrl)
+        ? overrides.avatarUrl
+        : null;
+    }
     if (Object.keys(nextFields).length > 0) {
       local = updateLocalProfile(nextFields);
     }
@@ -195,12 +204,13 @@ export async function ensureProfile(overrides = null) {
         id: local.id,
         username: local.username,
         avatar_color: local.avatarColor,
+        avatar_url: local.avatarUrl ?? null,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'id' }
     )
     .select(
-      'id, username, avatar_color, rating, best_rating, wins, losses, draws, games_played, brilliant_count'
+      'id, username, avatar_color, avatar_url, rating, best_rating, wins, losses, draws, games_played, brilliant_count'
     )
     .single();
 
@@ -213,6 +223,7 @@ export async function ensureProfile(overrides = null) {
       id: data.id,
       username: data.username,
       avatarColor: data.avatar_color,
+      avatarUrl: data.avatar_url ?? null,
       rating: data.rating,
       bestRating: data.best_rating,
       wins: data.wins,
@@ -232,7 +243,9 @@ export async function fetchProfileById(profileId) {
   }
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, avatar_color, rating, best_rating, wins, losses, draws, games_played')
+    .select(
+      'id, username, avatar_color, avatar_url, rating, best_rating, wins, losses, draws, games_played'
+    )
     .eq('id', profileId)
     .maybeSingle();
 
@@ -244,6 +257,7 @@ export async function fetchProfileById(profileId) {
     id: data.id,
     username: data.username,
     avatarColor: data.avatar_color,
+    avatarUrl: data.avatar_url ?? null,
     rating: data.rating,
     bestRating: data.best_rating,
     wins: data.wins,

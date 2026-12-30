@@ -64,7 +64,7 @@ import { usePlayerProfile } from '../utils/usePlayerProfile.js';
 import {
   Button,
   CardPreviewBoard,
-  PlayerAvatarBadge,
+  PlayerAvatar,
   ProfileEditor,
 } from '../components/index.js';
 
@@ -609,11 +609,19 @@ export function OnlineLobbyPage() {
         {/* Profile quick card */}
         <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] px-3 py-2 sm:justify-start">
           <div className="flex min-w-0 items-center gap-2.5">
-            <PlayerAvatarBadge
-              username={profile.username}
-              avatarColor={profile.avatarColor}
-              size="sm"
-            />
+            <button
+              type="button"
+              onClick={() => setEditingProfile((prev) => !prev)}
+              aria-label="Редактировать профиль и аватар"
+              className="shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <PlayerAvatar
+                username={profile.username}
+                avatarColor={profile.avatarColor}
+                avatarUrl={profile.avatarUrl}
+                size="sm"
+              />
+            </button>
             <div className="min-w-0">
               <span className="font-display block truncate text-sm font-bold text-[var(--text-main)]">
                 {profile.username}

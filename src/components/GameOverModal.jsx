@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { COLORS, GAME_STATUS } from '../engine/index.js';
 import { Button } from './Button.jsx';
-import { PlayerAvatarBadge } from './ProfileEditor.jsx';
+import { PlayerAvatar } from './PlayerAvatar.jsx';
 
 function OnlinePlayerRatingRow({ player, colorLabel, isRated, isWinner }) {
   const afterRating = Number.isFinite(player.rating) ? player.rating : 1000;
@@ -34,9 +34,10 @@ function OnlinePlayerRatingRow({ player, colorLabel, isRated, isWinner }) {
       ].join(' ')}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <PlayerAvatarBadge
+        <PlayerAvatar
           username={player.name}
           avatarColor={player.avatarColor}
+          avatarUrl={player.avatarUrl}
           size="sm"
         />
         <div className="min-w-0">

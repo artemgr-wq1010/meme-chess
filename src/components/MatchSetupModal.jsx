@@ -187,9 +187,15 @@ export function MatchSetupModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-setup-title"
+      onClick={() => {
+        if (canCancel && onCancel) onCancel();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-0 sm:p-4 sm:backdrop-blur-xs md:p-6"
     >
-      <div className="h-viewport flex w-full max-w-6xl flex-col overflow-hidden rounded-none border-[var(--border-main)] bg-[var(--bg-main)] shadow-2xl shadow-black/60 sm:h-auto sm:max-h-[94dvh] sm:rounded-lg sm:border">
+      <div
+        onClick={(event) => event.stopPropagation()}
+        className="h-viewport flex w-full max-w-6xl flex-col overflow-hidden rounded-none border-[var(--border-main)] bg-[var(--bg-main)] shadow-2xl shadow-black/60 sm:h-auto sm:max-h-[94dvh] sm:rounded-lg sm:border"
+      >
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-main)] bg-[var(--bg-card)] px-4 py-3.5 sm:px-6 sm:py-4">
           <h2

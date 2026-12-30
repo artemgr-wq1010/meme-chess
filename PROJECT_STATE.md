@@ -52,7 +52,8 @@
     │   └── version.js                # APP_NAME, APP_VERSION (1.0.0), PUBLIC_SITE_URL и getPublicInviteBaseUrl()
     ├── lib/
     │   ├── supabase.js               # Инициализация клиента Supabase и флаг isOnlineConfigured
-    │   ├── playerProfile.js          # Профиль без регистрации (UUID + ник + цвет аватара в localStorage и sync с profiles)
+    │   ├── avatarUtils.js            # Валидация (до 5 МБ), квадратный кроп 128x128 и сжатие аватара (WebP/JPEG <= 60 КБ)
+    │   ├── playerProfile.js          # Профиль без регистрации (UUID + ник + avatar_color + avatar_url в localStorage и sync с profiles)
     │   ├── onlineLobby.js            # Поиск игры (Quick Play), приватные комнаты по 4-значному коду, Realtime, поллинг и очистка при закрытии вкладки
     │   ├── onlineGame.js             # Живая синхронизация онлайн-партии: инициализация, ходы с move_count-защитой, драфт, реванш, Presence, сохранение активной партии
     │   ├── leaderboard.js            # Загрузка топ-50 из profiles, точный ранг игрока и последние онлайн-партии из games
@@ -102,8 +103,9 @@
     │   ├── MatchSetupModal.jsx       # Предматчевая настройка (соперник + выход в онлайн, режим, колода 4 карт)
     │   ├── Navigation.jsx            # Левая боковая панель 72/184px (ПК) + нижняя панель (телефон)
     │   ├── OnlineMatchConnectingView.jsx # Экран «Соперник найден! Подключение к партии...» для /play?game=ID
+    │   ├── PlayerAvatar.jsx          # Единый круглый компонент аватара (фото object-cover с фолбэком на цветной круг и букву)
     │   ├── PlayerPanel.jsx           # Плашки игроков вплотную к доске
-    │   ├── ProfileEditor.jsx         # Редактор ника (2–16 символов) и цвета аватара
+    │   ├── ProfileEditor.jsx         # Редактор ника, цвета и загрузки/удаления фото аватара
     │   └── index.js
     └── pages/
         ├── HomePage.jsx              # / — главная (с кнопкой «Играть онлайн» и плашкой возврата в активную партию)
@@ -245,3 +247,8 @@
   - **Сброс скролла при смене маршрута (`src/App.jsx`):** добавлен `ScrollToTop`, сбрасывающий прокрутку в `(0, 0)` при любом переходе между страницами;
   - **Устранение дёрганья карточек на тач-экранах (`src/index.css`, `src/components/CardPreviewBoard.jsx`):** убран постоянный `will-change-transform` с 15 мини-досок, а hover-подъём (`.tactical-card-ready:hover`) и зум превью (`.preview-board-zoom`) ограничены `@media (hover: hover) and (pointer: fine)`;
   - **Постраничные фиксы:** в `PuzzlesPage.jsx` убраны вложенные `overflow-hidden`/`overflow-y-auto` и `justify-center` на мобильном экране решателя + добавлен `[touch-action:pan-x_pan-y]` на фильтры; в `CardsPage.jsx` и `MatchSetupModal.jsx` настроены `min-h-0`, `overscroll-contain`, `-webkit-overflow-scrolling: touch` и `sm:backdrop-blur-xs`; в `LeaderboardPage.jsx` таблица обёрнута в `overflow-x-auto [touch-action:pan-x_pan-y]` с `overflow-x-clip` снаружи; в `SettingsPage.jsx` добавлен безопасный нижний отступ подвала; пройдены `npm run build` (2409 модулей) и `node scripts/verifyPuzzles.mjs` (12/12).
+- [x] Добавлена загрузка собственного фото на аватар игрока (`avatar_url`) и выход из окна настройки партии (`MatchSetupModal`):
+  - **Сжатие на клиенте (`src/lib/avatarUtils.js`):** проверка MIME-типа и лимита 5 МБ с понятными русскими ошибками, автообрезка по центру в квадрат `128x128` через `HTMLCanvasElement`, кодирование в `image/webp` (`0.78`, с fallback на `image/jpeg`) и адаптивное снижение качества до `<= 60 КБ`;
+  - **Профиль и Supabase (`playerProfile.js`, `usePlayerProfile.js`, `leaderboard.js`, `schema.sql`):** поле `avatar_url` сохраняется локально в `localStorage` и синхронизируется с `profiles` в `ensureProfile()` (включая оффлайн-фолбэк с досинхронизацией при следующем входе), а также выбирается во всех запросах игроков (онлайн-матч, лобби, топ-50 рейтинга и история последних партий);
+  - **Единый аватар и UI (`PlayerAvatar.jsx`, `ProfileEditor.jsx`, `PlayerPanel.jsx`, `GameOverModal.jsx`, `OnlinePlayView.jsx`, `OnlineLobbyPage.jsx`, `LeaderboardPage.jsx`, `SettingsPage.jsx`):** круглый аватар с `object-cover`, `shrink-0` и автоматическим фолбэком `onError` на цветной круг с первой буквой ника; загрузка/удаление фото и клик по самому превью аватара доступны в `/settings`, `/leaderboard` и `/online`;
+  - **Выход из настройки партии (`PlayPage.jsx`, `MatchSetupModal.jsx`):** крестик в шапке, кнопка «Отмена», клавиша `Esc` и клик по фону теперь всегда доступны — если матч уже начат, окно закрывается, а при первом входе через «Играть» возвращает на главную `/`; пройдены проверки `avatarUtils.js`, `verifyPuzzles.mjs` (12/12) и `npm run build` (2411 модулей).

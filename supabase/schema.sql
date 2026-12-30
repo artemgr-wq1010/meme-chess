@@ -12,6 +12,7 @@ create table if not exists public.profiles (
   id uuid primary key,
   username text not null check (char_length(btrim(username)) between 2 and 16),
   avatar_color text not null default '#3b82f6',
+  avatar_url text,
   rating int not null default 1000,
   best_rating int not null default 1000,
   wins int not null default 0,

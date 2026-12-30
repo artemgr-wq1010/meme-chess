@@ -22,7 +22,7 @@ import { getTimeControlById } from '../utils/timeControls.js';
 import { usePlayerProfile } from '../utils/usePlayerProfile.js';
 import {
   Button,
-  PlayerAvatarBadge,
+  PlayerAvatar,
   ProfileEditor,
 } from '../components/index.js';
 
@@ -82,9 +82,10 @@ function LeaderboardRow({ row, isCurrentPlayer, isAlt = false }) {
 
       {/* Player avatar + username */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-        <PlayerAvatarBadge
+        <PlayerAvatar
           username={row.username}
           avatarColor={row.avatarColor}
+          avatarUrl={row.avatarUrl}
           size="sm"
         />
         <div className="flex min-w-0 items-center gap-1.5">
@@ -229,11 +230,19 @@ export function LeaderboardPage() {
       <div className="flex flex-col gap-4 rounded-xl border border-[var(--border-main)] bg-[var(--bg-card)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3.5">
-            <PlayerAvatarBadge
-              username={profile.username}
-              avatarColor={profile.avatarColor}
-              size="lg"
-            />
+            <button
+              type="button"
+              onClick={() => setEditingProfile((prev) => !prev)}
+              aria-label="Изменить фото и профиль"
+              className="shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <PlayerAvatar
+                username={profile.username}
+                avatarColor={profile.avatarColor}
+                avatarUrl={profile.avatarUrl}
+                size="lg"
+              />
+            </button>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display truncate text-lg font-extrabold tracking-tight text-[var(--text-main)] sm:text-xl">
@@ -486,9 +495,10 @@ export function LeaderboardPage() {
                     className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-card-hover)]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <PlayerAvatarBadge
+                      <PlayerAvatar
                         username={match.opponentName}
                         avatarColor={match.opponentAvatarColor}
+                        avatarUrl={match.opponentAvatarUrl}
                         size="sm"
                       />
                       <div className="min-w-0">

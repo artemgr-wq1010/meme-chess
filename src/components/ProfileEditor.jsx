@@ -1,5 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Check, Loader2, ShieldCheck, User } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Camera,
+  Check,
+  Loader2,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  User,
+} from 'lucide-react';
+import { processAvatarFile } from '../lib/avatarUtils.js';
 import {
   AVATAR_COLORS,
   validateUsername,
@@ -8,48 +17,13 @@ import { formatOnlineError } from '../lib/onlineLobby.js';
 import { isOnlineConfigured } from '../lib/supabase.js';
 import { usePlayerProfile } from '../utils/usePlayerProfile.js';
 import { Button } from './Button.jsx';
+import { PlayerAvatar, getInitials } from './PlayerAvatar.jsx';
 
-export function getInitials(username) {
-  const clean = String(username || '').trim();
-  if (!clean) return 'ИГ';
-  const parts = clean.split(/[\s_-]+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return clean.slice(0, 2).toUpperCase();
-}
-
-export function PlayerAvatarBadge({
-  username,
-  avatarColor,
-  size = 'md',
-  className = '',
-}) {
-  const sizeClass =
-    size === 'lg'
-      ? 'h-12 w-12 text-base rounded-lg'
-      : size === 'sm'
-        ? 'h-8 w-8 text-xs rounded-md'
-        : 'h-10 w-10 text-sm rounded-lg';
-
-  return (
-    <span
-      style={{ backgroundColor: avatarColor || AVATAR_COLORS[0] }}
-      className={[
-        'font-display inline-flex shrink-0 items-center justify-center font-extrabold text-white shadow-sm ring-1 ring-black/20 select-none',
-        sizeClass,
-        className,
-      ].join(' ')}
-      aria-hidden="true"
-    >
-      {getInitials(username)}
-    </span>
-  );
-}
+export { PlayerAvatar as PlayerAvatarBadge, getInitials };
 
 export function ProfileEditor({
   title = 'Профиль игрока',
-  subtitle = 'Ник и цвет аватара видны соперникам в онлайн-партиях и в таблице рейтинга.',
+  subtitle = 'Ник, цвет и фото аватара видны соперникам в онлайн-партиях и в таблице рейтинга.',
   submitLabel = 'Сохранить профиль',
   onSaved = null,
   onCancel = null,
@@ -59,25 +33,101 @@ export function ProfileEditor({
   const { profile, saveProfile, updateLocalProfile } = usePlayerProfile();
   const [usernameInput, setUsernameInput] = useState(profile.username);
   const [selectedColor, setSelectedColor] = useState(profile.avatarColor);
+  const [avatarUrlInput, setAvatarUrlInput] = useState(profile.avatarUrl ?? null);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [statusMsg, setStatusMsg] = useState(null);
+
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     setUsernameInput(profile.username);
     setSelectedColor(profile.avatarColor);
-  }, [profile.username, profile.avatarColor]);
+    setAvatarUrlInput(profile.avatarUrl ?? null);
+  }, [profile.username, profile.avatarColor, profile.avatarUrl]);
 
   const validation = validateUsername(usernameInput);
   const hasChanges =
     validation.value !== profile.username ||
     selectedColor !== profile.avatarColor ||
+    (avatarUrlInput ?? null) !== (profile.avatarUrl ?? null) ||
     !profile.isCustomUsername;
+
+  function openFilePicker() {
+    if (uploadingPhoto || saving) return;
+    fileInputRef.current?.click();
+  }
+
+  async function syncAvatarImmediately(nextUrl, successLabel) {
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setAvatarUrlInput(nextUrl);
+
+    // Save locally immediately so it persists offline and updates UI without delay
+    updateLocalProfile({ avatarUrl: nextUrl });
+
+    if (!isOnlineConfigured) {
+      setStatusMsg(successLabel);
+      onSaved?.({
+        username: profile.username,
+        avatarColor: selectedColor,
+        avatarUrl: nextUrl,
+      });
+      return;
+    }
+
+    try {
+      await saveProfile({ avatarUrl: nextUrl });
+      setStatusMsg(successLabel);
+      onSaved?.({
+        username: profile.username,
+        avatarColor: selectedColor,
+        avatarUrl: nextUrl,
+      });
+    } catch (err) {
+      setStatusMsg(null);
+      setErrorMsg(
+        `Фото сохранено локально и синхронизируется при следующем входе (${formatOnlineError(err)}).`
+      );
+    }
+  }
+
+  async function handleFileChange(event) {
+    const file = event.target.files?.[0];
+    // Reset input value so picking the same file again triggers onChange
+    event.target.value = '';
+    if (!file) return;
+
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setUploadingPhoto(true);
+    try {
+      const compressedDataUrl = await processAvatarFile(file);
+      await syncAvatarImmediately(compressedDataUrl, 'Фото аватара обновлено');
+    } catch (err) {
+      setErrorMsg(
+        err?.message || 'Не удалось загрузить изображение — попробуйте другой файл'
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
+
+  async function handleRemovePhoto() {
+    if (uploadingPhoto || saving || !avatarUrlInput) return;
+    setUploadingPhoto(true);
+    try {
+      await syncAvatarImmediately(null, 'Фото удалено — показан цветной круг');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setErrorMsg(null);
-    setSavedNotice(false);
+    setStatusMsg(null);
 
     const check = validateUsername(usernameInput);
     if (!check.valid) {
@@ -87,10 +137,10 @@ export function ProfileEditor({
 
     setSaving(true);
     try {
-      // Always save locally first so UI updates immediately even if DB isn't migrated yet
       updateLocalProfile({
         username: check.value,
         avatarColor: selectedColor,
+        avatarUrl: avatarUrlInput ?? null,
         isCustomUsername: true,
       });
 
@@ -98,16 +148,21 @@ export function ProfileEditor({
         await saveProfile({
           username: check.value,
           avatarColor: selectedColor,
+          avatarUrl: avatarUrlInput ?? null,
         });
       }
 
-      setSavedNotice(true);
+      setStatusMsg('Профиль сохранён');
       if (onSaved) {
-        onSaved({ username: check.value, avatarColor: selectedColor });
+        onSaved({
+          username: check.value,
+          avatarColor: selectedColor,
+          avatarUrl: avatarUrlInput ?? null,
+        });
       }
     } catch (err) {
       setErrorMsg(
-        `Сохранено локально. Синхронизация с сервером: ${formatOnlineError(err)}`
+        `Сохранено локально и синхронизируется при следующем входе (${formatOnlineError(err)}).`
       );
     } finally {
       setSaving(false);
@@ -119,20 +174,79 @@ export function ProfileEditor({
       onSubmit={handleSubmit}
       className="flex flex-col gap-4 rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] p-4 sm:p-5"
     >
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <PlayerAvatarBadge
-            username={validation.value || profile.username}
-            avatarColor={selectedColor}
-            size="lg"
-          />
-          <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-3.5">
+          {/* Clickable avatar preview */}
+          <button
+            type="button"
+            onClick={openFilePicker}
+            disabled={uploadingPhoto || saving}
+            title="Нажмите, чтобы загрузить фото аватара"
+            aria-label="Загрузить фото аватара"
+            className="group relative shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)] disabled:cursor-not-allowed"
+          >
+            <PlayerAvatar
+              username={validation.value || profile.username}
+              avatarColor={selectedColor}
+              avatarUrl={avatarUrlInput}
+              size="xl"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute right-0 bottom-0 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--bg-card)] bg-[var(--accent)] text-[var(--accent-text)] shadow-sm transition-transform group-hover:scale-105"
+            >
+              {uploadingPhoto ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Camera className="h-3 w-3" strokeWidth={2.3} />
+              )}
+            </span>
+          </button>
+
+          <div className="min-w-0 flex-1">
             <h3 className="font-display text-sm font-bold text-[var(--text-main)] sm:text-base">
               {title}
             </h3>
             <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               {subtitle}
             </p>
+
+            {/* Upload / Delete photo actions */}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={uploadingPhoto || saving}
+                onClick={openFilePicker}
+                className="font-display inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {uploadingPhoto ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5 text-[var(--accent)]" />
+                )}
+                <span>Загрузить фото</span>
+              </button>
+
+              {avatarUrlInput && (
+                <button
+                  type="button"
+                  disabled={uploadingPhoto || saving}
+                  onClick={handleRemovePhoto}
+                  className="font-display inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#d9534f] hover:text-[var(--text-main)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Удалить</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -169,7 +283,7 @@ export function ProfileEditor({
               onChange={(event) => {
                 setUsernameInput(event.target.value);
                 setErrorMsg(null);
-                setSavedNotice(false);
+                setStatusMsg(null);
               }}
               placeholder="Ваш ник"
               className="h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] pr-10 pl-9 text-sm font-semibold text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
@@ -183,7 +297,7 @@ export function ProfileEditor({
         {/* Avatar color picker */}
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-[var(--text-secondary)]">
-            Цвет аватара
+            Цвет круга (если нет фото)
           </span>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
             {AVATAR_COLORS.map((color) => {
@@ -196,7 +310,7 @@ export function ProfileEditor({
                   aria-pressed={isSelected}
                   onClick={() => {
                     setSelectedColor(color);
-                    setSavedNotice(false);
+                    setStatusMsg(null);
                   }}
                   style={{ backgroundColor: color }}
                   className={[
@@ -225,13 +339,13 @@ export function ProfileEditor({
         </p>
       )}
 
-      {savedNotice && !errorMsg && (
+      {statusMsg && !errorMsg && (
         <p
           role="status"
           className="flex items-center gap-1.5 rounded-md border border-[var(--accent)]/60 bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--text-main)]"
         >
           <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-          <span>Профиль сохранён</span>
+          <span>{statusMsg}</span>
         </p>
       )}
 
@@ -250,7 +364,12 @@ export function ProfileEditor({
           type="submit"
           variant="primary"
           size="sm"
-          disabled={saving || !validation.valid || (!hasChanges && savedNotice)}
+          disabled={
+            saving ||
+            uploadingPhoto ||
+            !validation.valid ||
+            (!hasChanges && Boolean(statusMsg))
+          }
         >
           {saving ? (
             <>

@@ -602,6 +602,8 @@ export function OnlinePlayView({ gameId }) {
   const blackRating = blackProfile?.rating ?? 1000;
   const whiteAvatarColor = whiteProfile?.avatarColor || '#3b82f6';
   const blackAvatarColor = blackProfile?.avatarColor || '#64748b';
+  const whiteAvatarUrl = whiteProfile?.avatarUrl ?? null;
+  const blackAvatarUrl = blackProfile?.avatarUrl ?? null;
   const modeConfig =
     GAME_MODE_CONFIGS[gameRow.energy_mode] ??
     GAME_MODE_CONFIGS[GAME_MODES.TACTICS];
@@ -748,12 +750,14 @@ export function OnlinePlayView({ gameId }) {
       rating: whiteRating,
       delta: gameRow.white_elo_delta ?? 0,
       avatarColor: whiteAvatarColor,
+      avatarUrl: whiteAvatarUrl,
     },
     black: {
       name: blackName,
       rating: blackRating,
       delta: gameRow.black_elo_delta ?? 0,
       avatarColor: blackAvatarColor,
+      avatarUrl: blackAvatarUrl,
     },
   };
 
@@ -842,6 +846,7 @@ export function OnlinePlayView({ gameId }) {
     label: myColor === COLORS.WHITE ? `${whiteName} (Вы)` : whiteName,
     rating: whiteRating,
     avatarColor: whiteAvatarColor,
+    avatarUrl: whiteAvatarUrl,
     onlineStatus: whiteOnlineStatus,
     subtitle: 'Белые',
     isActive: !isGameOver && !reviewMode && displayedTurn === COLORS.WHITE,
@@ -864,6 +869,7 @@ export function OnlinePlayView({ gameId }) {
     label: myColor === COLORS.BLACK ? `${blackName} (Вы)` : blackName,
     rating: blackRating,
     avatarColor: blackAvatarColor,
+    avatarUrl: blackAvatarUrl,
     onlineStatus: blackOnlineStatus,
     subtitle: 'Чёрные',
     isActive: !isGameOver && !reviewMode && displayedTurn === COLORS.BLACK,

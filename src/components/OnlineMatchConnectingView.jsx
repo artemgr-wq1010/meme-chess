@@ -18,7 +18,7 @@ import { isOnlineConfigured } from '../lib/supabase.js';
 import { getTimeControlById } from '../utils/timeControls.js';
 import { usePlayerProfile } from '../utils/usePlayerProfile.js';
 import { Button } from './Button.jsx';
-import { PlayerAvatarBadge } from './ProfileEditor.jsx';
+import { PlayerAvatar } from './PlayerAvatar.jsx';
 
 export function OnlineMatchConnectingView({ gameId }) {
   const { profile } = usePlayerProfile();
@@ -142,9 +142,10 @@ export function OnlineMatchConnectingView({ gameId }) {
                       : 'border-[var(--border-main)] bg-[var(--bg-sidebar)]',
                   ].join(' ')}
                 >
-                  <PlayerAvatarBadge
+                  <PlayerAvatar
                     username={whiteName}
                     avatarColor={whiteColor}
+                    avatarUrl={game?.whiteProfile?.avatarUrl ?? (isWhiteMe ? profile.avatarUrl : null)}
                     size="md"
                   />
                   <div className="min-w-0 flex-1">
@@ -182,9 +183,10 @@ export function OnlineMatchConnectingView({ gameId }) {
                       : 'border-[var(--border-main)] bg-[var(--bg-sidebar)]',
                   ].join(' ')}
                 >
-                  <PlayerAvatarBadge
+                  <PlayerAvatar
                     username={blackName}
                     avatarColor={blackColor}
+                    avatarUrl={game?.blackProfile?.avatarUrl ?? (isBlackMe ? profile.avatarUrl : null)}
                     size="md"
                   />
                   <div className="min-w-0 flex-1">

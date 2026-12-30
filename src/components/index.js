@@ -15,6 +15,7 @@ export { MatchSetupModal } from './MatchSetupModal.jsx';
 export { Navigation } from './Navigation.jsx';
 export { OnlineMatchConnectingView } from './OnlineMatchConnectingView.jsx';
 export { PagePlaceholder } from './PagePlaceholder.jsx';
+export { PlayerAvatar } from './PlayerAvatar.jsx';
 export { PlayerPanel } from './PlayerPanel.jsx';
 export { PlayerAvatarBadge, ProfileEditor } from './ProfileEditor.jsx';
 export { SoundToggle } from './SoundToggle.jsx';

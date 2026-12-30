@@ -1270,9 +1270,15 @@ function OfflinePlayPage() {
           initialTimeControlId={matchConfig.timeControlId}
           initialDeckMode={matchConfig.deckMode}
           initialDeck={matchConfig.deck}
-          canCancel={hasStartedMatch}
+          canCancel
           onStart={handleStartMatch}
-          onCancel={() => setSetupOpen(false)}
+          onCancel={() => {
+            if (hasStartedMatch) {
+              setSetupOpen(false);
+            } else {
+              navigate('/');
+            }
+          }}
         />
       )}
 
