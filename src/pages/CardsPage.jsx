@@ -49,12 +49,12 @@ function CardDetailModal({ ability, onClose }) {
       aria-modal="true"
       aria-labelledby="card-detail-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-3 sm:p-6 sm:backdrop-blur-xs"
     >
       <div
         onClick={(event) => event.stopPropagation()}
         style={{ backgroundImage: cat.tint }}
-        className="relative flex w-full max-w-xl flex-col overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] shadow-2xl shadow-black/60"
+        className="max-h-modal relative flex w-full max-w-xl flex-col overflow-y-auto overscroll-contain touch-pan-y rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] shadow-2xl shadow-black/60 [-webkit-overflow-scrolling:touch]"
       >
         <span
           aria-hidden="true"

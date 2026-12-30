@@ -187,9 +187,9 @@ export function MatchSetupModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-setup-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-0 backdrop-blur-xs sm:p-4 md:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-0 sm:p-4 sm:backdrop-blur-xs md:p-6"
     >
-      <div className="flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden rounded-none border-[var(--border-main)] bg-[var(--bg-main)] shadow-2xl shadow-black/60 sm:h-auto sm:max-h-[94dvh] sm:rounded-lg sm:border">
+      <div className="h-viewport flex w-full max-w-6xl flex-col overflow-hidden rounded-none border-[var(--border-main)] bg-[var(--bg-main)] shadow-2xl shadow-black/60 sm:h-auto sm:max-h-[94dvh] sm:rounded-lg sm:border">
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-main)] bg-[var(--bg-card)] px-4 py-3.5 sm:px-6 sm:py-4">
           <h2
@@ -212,7 +212,7 @@ export function MatchSetupModal({
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5">
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain touch-pan-y px-3.5 py-4 [-webkit-overflow-scrolling:touch] sm:px-6 sm:py-5">
           {/* Row: Opponent + Energy Mode side by side on wide screens */}
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.35fr_1fr]">
             {/* 1. Opponent format */}

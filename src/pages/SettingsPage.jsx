@@ -741,7 +741,7 @@ export function SettingsPage() {
       </div>
 
       {/* Footer: Privacy Policy link + App Version */}
-      <footer className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-main)] pt-5 pb-2 text-xs text-[var(--text-muted)]">
+      <footer className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-main)] pt-5 pb-4 text-xs text-[var(--text-muted)]">
         <Link
           to="/privacy"
           className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"

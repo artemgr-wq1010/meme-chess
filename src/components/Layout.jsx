@@ -15,7 +15,7 @@ export function Layout() {
     location.pathname === '/puzzles';
 
   return (
-    <div className="flex min-h-[100dvh] w-full overflow-x-hidden overscroll-y-none bg-[var(--bg-main)] text-[var(--text-main)]">
+    <div className="min-h-viewport flex w-full bg-[var(--bg-main)] text-[var(--text-main)]">
       <Navigation
         expanded={sidebarExpanded}
         onToggleExpanded={() => setSidebarExpanded((prev) => !prev)}
@@ -23,10 +23,10 @@ export function Layout() {
       />
       <div
         className={[
-          'flex min-h-[100dvh] min-w-0 flex-1 flex-col overflow-x-hidden transition-[padding] duration-200 md:pb-0',
+          'min-h-viewport flex min-w-0 flex-1 flex-col transition-[padding] duration-200 md:pb-0',
           hideMobileNav
             ? 'pb-0'
-            : 'pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))]',
+            : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))]',
           sidebarExpanded ? 'md:pl-[204px]' : 'md:pl-[72px]',
         ].join(' ')}
       >

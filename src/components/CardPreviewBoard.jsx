@@ -358,11 +358,11 @@ export function CardPreviewBoard({
     <div
       className={`relative ${aspectClass} w-full overflow-hidden rounded-md bg-[var(--bg-sidebar)] ring-1 ring-[var(--border-main)] select-none ${className}`}
     >
-      {/* Scalable mini-board canvas */}
+      {/* Scalable mini-board canvas (zoom only on fine-pointer hover devices) */}
       <div
         className={[
-          'relative h-full w-full transition-transform duration-300 ease-out will-change-transform',
-          interactiveHover ? 'group-hover:scale-105' : '',
+          'relative h-full w-full transition-transform duration-300 ease-out',
+          interactiveHover ? 'preview-board-zoom' : '',
         ].join(' ')}
       >
         <div

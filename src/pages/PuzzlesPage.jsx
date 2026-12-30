@@ -186,7 +186,7 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
         <div
           role="tablist"
           aria-label="Фильтр сложности задач"
-          className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 [touch-action:pan-x_pan-y] sm:flex-wrap sm:overflow-visible sm:pb-0"
         >
           {DIFFICULTY_FILTERS.map((filter) => {
             const isSelected = difficultyFilter === filter.value;
@@ -840,11 +840,11 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
   return (
     <section
       style={{ containerType: 'inline-size' }}
-      className={`flex w-full flex-1 flex-col justify-center ${getShakeClassName(
+      className={`flex w-full flex-1 flex-col justify-start pb-[max(1rem,env(safe-area-inset-bottom,0px))] lg:justify-center lg:pb-0 ${getShakeClassName(
         shakeLevel
       )}`}
     >
-      <div className="mx-auto flex w-full flex-col items-center justify-between gap-2 lg:flex-row lg:items-stretch lg:justify-center lg:gap-4 xl:gap-5">
+      <div className="mx-auto flex w-full flex-col items-center justify-start gap-2.5 lg:flex-row lg:items-stretch lg:justify-center lg:gap-4 xl:gap-5">
         {/* LEFT COLUMN: Large Square Board (height-constrained on mobile so goal, cards & controls fit) */}
         <div className="flex w-full flex-col gap-1.5 lg:w-[min(calc(100dvh-110px),calc(100cqi-384px))] lg:min-w-[380px] lg:shrink-0 lg:gap-2 xl:w-[min(calc(100dvh-110px),calc(100cqi-416px))]">
           {/* Mobile top header strip */}
@@ -905,8 +905,8 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
             </div>
           )}
 
-          {/* Chess Board (height-constrained on mobile for 667px phones) */}
-          <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-295px))] lg:max-w-none">
+          {/* Chess Board (natural scroll flow on mobile; fixed viewport fit on lg+) */}
+          <div className="mx-auto w-full max-w-[440px] lg:max-w-none">
             <ChessBoard
               board={gameState.board}
               cells={gameState.cells}
@@ -936,9 +936,9 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
           </div>
         </div>
 
-        {/* RIGHT PANEL */}
-        <aside className="flex w-full max-w-[540px] flex-col lg:max-h-[calc(100dvh-32px)] lg:w-[364px] lg:max-w-none lg:shrink-0 xl:w-[396px]">
-          <div className="flex h-full flex-col overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)]">
+        {/* RIGHT PANEL (flows naturally on mobile without nested scroll trap; fixed card on lg+) */}
+        <aside className="flex w-full max-w-[440px] flex-col lg:max-h-[calc(100dvh-32px)] lg:w-[364px] lg:max-w-none lg:shrink-0 xl:w-[396px]">
+          <div className="flex flex-col overflow-x-clip rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] lg:h-full lg:overflow-hidden">
             {/* Desktop Header */}
             <div className="hidden shrink-0 flex-col gap-2.5 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)] px-4 py-3.5 lg:flex">
               <div className="flex items-center justify-between gap-2">
@@ -970,7 +970,7 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
             </div>
 
             {/* Goal + Feedback + Hint */}
-            <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-3 lg:gap-3 lg:p-4">
+            <div className="flex flex-1 flex-col gap-2.5 p-3 lg:gap-3 lg:overflow-y-auto lg:p-4">
               {/* Goal card (desktop) */}
               <div className="hidden rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] p-3.5 lg:block">
                 <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[var(--accent)]">

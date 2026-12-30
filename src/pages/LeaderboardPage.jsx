@@ -324,7 +324,7 @@ export function LeaderboardPage() {
       {/* Main 2-column grid on xl: Left Top-50 Table, Right Recent Matches */}
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         {/* 2. Top-50 Leaderboard Table */}
-        <div className="overflow-hidden rounded-xl border border-[var(--border-main)] bg-[var(--bg-card)]">
+        <div className="overflow-x-clip rounded-xl border border-[var(--border-main)] bg-[var(--bg-card)]">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)] px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2">
               <Trophy className="h-4 w-4 text-[var(--accent)]" />
@@ -339,6 +339,8 @@ export function LeaderboardPage() {
             )}
           </div>
 
+          <div className="overflow-x-auto [touch-action:pan-x_pan-y] sm:overflow-x-visible">
+            <div className="min-w-[300px]">
           {/* Column Headers */}
           <div className="grid grid-cols-[40px_minmax(0,1fr)_64px_46px_52px] items-center gap-1.5 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)]/70 px-3 py-2 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase sm:grid-cols-[54px_minmax(0,1fr)_84px_64px_76px_56px] sm:gap-2 sm:px-5 sm:text-[11px]">
             <span>#</span>
@@ -415,10 +417,12 @@ export function LeaderboardPage() {
               )}
             </div>
           )}
+            </div>
+          </div>
         </div>
 
         {/* 3. Recent Online Matches */}
-        <aside className="overflow-hidden rounded-xl border border-[var(--border-main)] bg-[var(--bg-card)]">
+        <aside className="overflow-x-clip rounded-xl border border-[var(--border-main)] bg-[var(--bg-card)]">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)] px-4 py-3">
             <div className="flex items-center gap-2">
               <History className="h-4 w-4 text-[var(--accent)]" />
