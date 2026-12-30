@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Check,
   Database,
@@ -6,6 +7,7 @@ import {
   Palette,
   Play,
   RotateCcw,
+  ShieldCheck,
   Sparkles,
   Swords,
   Trash2,
@@ -13,6 +15,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { APP_NAME, APP_VERSION } from '../config/version.js';
 import {
   COLORS,
   PIECE_SETS,
@@ -736,6 +739,21 @@ export function SettingsPage() {
           </div>
         </SettingsSection>
       </div>
+
+      {/* Footer: Privacy Policy link + App Version */}
+      <footer className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-main)] pt-5 pb-2 text-xs text-[var(--text-muted)]">
+        <Link
+          to="/privacy"
+          className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+        >
+          <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span>Политика конфиденциальности</span>
+        </Link>
+
+        <span className="font-mono text-[11px] text-[var(--text-muted)]">
+          {APP_NAME} · Версия {APP_VERSION}
+        </span>
+      </footer>
     </section>
   );
 }

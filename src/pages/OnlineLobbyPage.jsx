@@ -51,6 +51,7 @@ import {
 } from '../lib/onlineLobby.js';
 import { ensureProfile } from '../lib/playerProfile.js';
 import { isOnlineConfigured } from '../lib/supabase.js';
+import { getPublicInviteBaseUrl } from '../config/version.js';
 import { getAbilityIcon } from '../utils/abilityIcons.js';
 import { getCategoryTheme } from '../utils/categoryTheme.js';
 import {
@@ -584,7 +585,7 @@ export function OnlineLobbyPage() {
   const activeModeConfig =
     GAME_MODE_CONFIGS[energyMode] ?? GAME_MODE_CONFIGS[GAME_MODES.TACTICS];
   const inviteUrl = activeRoom
-    ? `${window.location.origin}/online?join=${activeRoom.room_code}`
+    ? `${getPublicInviteBaseUrl()}/online?join=${activeRoom.room_code}`
     : '';
 
   return (

@@ -7,6 +7,7 @@
 - **Стили:** Tailwind CSS 4 (`tailwindcss`, `@tailwindcss/vite`)
 - **Роутинг:** React Router 7 (`react-router-dom`)
 - **Онлайн-бэкенд:** Supabase (`@supabase/supabase-js`, Postgres RPC, Realtime) с безопасным фолбэком при отсутствии переменных окружения
+- **Android / RuStore:** Capacitor (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/app`, `@capacitor/status-bar`), нативный проект в `android/`
 - **Движок:** собственный чистый JS-движок 8x8 в `src/engine/` (без `chess.js` и без зависимостей от React)
 - **Фигуры:** 3 открытых набора SVG из `lichess-org/lila` в `public/pieces/` — `cburnett` (по умолчанию), `merida/` и `staunty/` (по 12 валидных файлов) с мягкой тенью и автоматическим фолбэком на `cburnett`
 - **Звук:** гибридная система в `src/engine/sound.js` — кэшированное воспроизведение MP3 из `public/sounds/` (`move`, `capture`, `ability`, `meteor`, `cannon`, `brilliant`, `win`, `illegal`) + органический Web Audio API синтезатор (стук дерева, двойной щелчок, свуш + бас, рокот взрыва)
@@ -31,9 +32,11 @@
 .
 ├── index.html
 ├── package.json
+├── capacitor.config.json             # Конфигурация Capacitor (Android / RuStore, appName «Мемные шахматы», androidScheme https)
 ├── vercel.json                       # SPA-роутинг на Vercel (rewrite всех маршрутов на /index.html)
 ├── vite.config.js
 ├── PROJECT_STATE.md
+├── android/                          # Нативный Android-проект Capacitor (portrait, INTERNET, versionName 1.0.0)
 ├── supabase/
 │   └── schema.sql                    # SQL-схема (profiles, games, matchmaking_queue), RPC-функции, Realtime и RLS
 ├── public/
@@ -43,14 +46,17 @@
 │   └── sounds/                       # 8 реальных MP3 из lichess-org/lila (move, capture, ability, meteor, cannon, brilliant, win, illegal)
 └── src/
     ├── main.jsx                      # Точка входа приложения
-    ├── App.jsx                       # Роутинг: /, /play, /online, /puzzles, /puzzles/:puzzleId, /cards, /leaderboard, /settings
+    ├── App.jsx                       # Роутинг: /, /play, /online, /puzzles, /puzzles/:puzzleId, /cards, /leaderboard, /settings, /privacy + NativeAndroidBridge
     ├── index.css                     # Палитра графита, скроллбар, анимации
+    ├── config/
+    │   └── version.js                # APP_NAME, APP_VERSION (1.0.0), PUBLIC_SITE_URL и getPublicInviteBaseUrl()
     ├── lib/
     │   ├── supabase.js               # Инициализация клиента Supabase и флаг isOnlineConfigured
     │   ├── playerProfile.js          # Профиль без регистрации (UUID + ник + цвет аватара в localStorage и sync с profiles)
     │   ├── onlineLobby.js            # Поиск игры (Quick Play), приватные комнаты по 4-значному коду, Realtime, поллинг и очистка при закрытии вкладки
     │   ├── onlineGame.js             # Живая синхронизация онлайн-партии: инициализация, ходы с move_count-защитой, драфт, реванш, Presence, сохранение активной партии
-    │   └── leaderboard.js            # Загрузка топ-50 из profiles, точный ранг игрока и последние онлайн-партии из games
+    │   ├── leaderboard.js            # Загрузка топ-50 из profiles, точный ранг игрока и последние онлайн-партии из games
+    │   └── nativeAndroid.js          # Нативное поведение Android: кнопка «Назад» (двойной клик для выхода на /) и StatusBar под тему
     ├── hooks/
     │   └── useOnlineGame.js          # React-хук живого онлайн-матча (роли, оптимистичные ходы, 4с поллинг, часы, драфт, сдача, реванш, снимки разбора)
     ├── utils/
@@ -107,7 +113,8 @@
         ├── PuzzlesPage.jsx           # /puzzles и /puzzles/:puzzleId — список задач и интерактивный решатель
         ├── CardsPage.jsx             # /cards — база всех 15 карт (сетка 3x5) с мини-досками preview
         ├── LeaderboardPage.jsx       # /leaderboard — личная карточка Elo, топ-50 из Supabase и последние онлайн-партии
-        ├── SettingsPage.jsx          # /settings — темы доски и звук
+        ├── SettingsPage.jsx          # /settings — профиль, темы, звук, ссылка на /privacy и версия 1.0.0
+        ├── PrivacyPage.jsx           # /privacy — политика конфиденциальности на русском языке
         └── index.js
 ```
 
@@ -225,3 +232,10 @@
   - в `index.html` сохранены `lang="ru"` и `<title>Мемные шахматы</title>`, добавлены `meta description`, Open Graph теги (`og:type`, `og:locale`, `og:site_name`, `og:title`, `og:description`), подключены `public/favicon.svg` (минималистичная векторная ладья в фирменной графитово-зелёной палитре) и PWA-манифест `public/manifest.json` (`name: "Мемные шахматы"`, `short_name: "МемШахматы"`, `display: "standalone"`, `theme_color` / `background_color: "#302e2b"`);
   - проверено, что кнопка «Копировать ссылку» в приватной комнате (`src/pages/OnlineLobbyPage.jsx`) формирует приглашение через `window.location.origin` без хардкода `localhost:5173`, а `.env` и `.env.local` исключены через `.gitignore` и не отслеживаются Git;
   - пройдены `npm run build` (`vite build`, 2399 модулей без ошибок, в `dist/` попали `favicon.svg` и `manifest.json`) и `node scripts/verifyPuzzles.mjs` (12/12).
+- [x] Проект подготовлен к сборке **Android-приложения для RuStore** через Capacitor (`1.0.0`):
+  - создан `src/config/version.js` (`APP_NAME = 'Мемные шахматы'`, `APP_VERSION = '1.0.0'`, `PUBLIC_SITE_URL = 'https://ТВОЙ_САЙТ'`, `getPublicInviteBaseUrl()` — на Android через `Capacitor.isNativePlatform()` подставляет `PUBLIC_SITE_URL`, в браузере `window.location.origin`);
+  - установлены `@capacitor/core`, `@capacitor/cli` (dev), `@capacitor/android`, `@capacitor/app`, `@capacitor/status-bar`, создан `capacitor.config.json` (`appId: 'ru.yourname.memechess'`, `appName: 'Мемные шахматы'`, `webDir: 'dist'`, `server.androidScheme: 'https'`), добавлены скрипты `android:sync` и `android:open` в `package.json`, добавлена платформа `android/`;
+  - реализован `src/lib/nativeAndroid.js` и подключён через `NativeAndroidBridge` в `App.jsx` (только при `Capacitor.isNativePlatform() === true`): аппаратная кнопка «Назад» (возврат по истории на внутренних маршрутах и выход по повторному нажатию в течение 2 сек на `/`) + `StatusBar` (`overlay: false`, стиль и цвет панели под текущую тему `settings.uiTheme`);
+  - настроены `android/app/src/main/AndroidManifest.xml` (`INTERNET` + `android:screenOrientation="portrait"`), `android/app/build.gradle` (`versionCode 1`, `versionName "1.0.0"`, `applicationId "ru.yourname.memechess"`) и `.gitignore` (добавлены `*.jks` и `*.keystore`);
+  - создана страница «Политика конфиденциальности» (`src/pages/PrivacyPage.jsx`, маршрут `/privacy`) со ссылкой и подписью «Версия 1.0.0» внизу `SettingsPage.jsx`;
+  - проверено наличие `.env.local`, подхват ключей Supabase в собранный и синхронизированный Android-бандл, успешное выполнение `npm run android:sync` (2409 модулей, 0 ошибок) и `node scripts/verifyPuzzles.mjs` (12/12).

@@ -1,0 +1,8 @@
+{
+  "appId": "ru.yourname.memechess",
+  "appName": "Мемные шахматы",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
