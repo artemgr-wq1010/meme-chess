@@ -1,0 +1,555 @@
+/* --------------------------------------------------------------------------
+   VFX Pack B — Lightweight SVG + CSS animations
+   (Coup, Rook Bastion, Knight Roundup, Interrogation)
+   -------------------------------------------------------------------------- */
+
+/* ---- 1. Coup (Переворот) ---- */
+
+@keyframes vfx-b-coup-king-ring-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.35);
+  }
+}
+
+@keyframes vfx-b-coup-arc-draw-kf {
+  0% {
+    stroke-dashoffset: var(--vfx-b-dash, 420);
+    opacity: 0.95;
+  }
+  52% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-coup-pulse-kf {
+  0% {
+    stroke-dashoffset: 42;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: calc(-1 * var(--vfx-b-dash, 420));
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-coup-flash-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  22% {
+    opacity: 0.92;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes vfx-b-vortex-cw-kf {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) scale(1.38);
+  }
+  22% {
+    opacity: 0.95;
+    transform: rotate(75deg) scale(1.02);
+  }
+  75% {
+    opacity: 0.8;
+    transform: rotate(245deg) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(320deg) scale(0.68);
+  }
+}
+
+@keyframes vfx-b-vortex-ccw-kf {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.55);
+  }
+  24% {
+    opacity: 0.95;
+    transform: rotate(-85deg) scale(1.05);
+  }
+  75% {
+    opacity: 0.82;
+    transform: rotate(-250deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-330deg) scale(1.32);
+  }
+}
+
+@keyframes vfx-b-coup-impact-ring-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.35);
+  }
+}
+
+.vfx-b-coup-king-ring {
+  animation: vfx-b-coup-king-ring-kf 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vfx-b-coup-arc {
+  opacity: 0;
+  animation: vfx-b-coup-arc-draw-kf 540ms cubic-bezier(0.22, 0.82, 0.34, 1) both;
+}
+
+.vfx-b-coup-pulse {
+  opacity: 0;
+  animation: vfx-b-coup-pulse-kf 300ms cubic-bezier(0.22, 0.78, 0.34, 1) both;
+}
+
+.vfx-b-coup-flash {
+  opacity: 0;
+  animation: vfx-b-coup-flash-kf 280ms ease-out both;
+}
+
+.vfx-b-vortex-cw {
+  opacity: 0;
+  animation: vfx-b-vortex-cw-kf 520ms cubic-bezier(0.22, 0.85, 0.32, 1) both;
+}
+
+.vfx-b-vortex-ccw {
+  opacity: 0;
+  animation: vfx-b-vortex-ccw-kf 520ms cubic-bezier(0.22, 0.85, 0.32, 1) both;
+}
+
+.vfx-b-coup-impact-ring {
+  opacity: 0;
+  animation: vfx-b-coup-impact-ring-kf 460ms cubic-bezier(0.2, 0.88, 0.32, 1) both;
+}
+
+/* ---- 2. Rook Bastion (Бастион ладей) ---- */
+
+@keyframes vfx-b-bastion-drop-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -76px, 0) scaleY(1.18) scaleX(0.9);
+  }
+  18% {
+    opacity: 0.92;
+  }
+  68% {
+    opacity: 0.96;
+    transform: translate3d(0, 2px, 0) scaleY(0.92) scaleX(1.06);
+  }
+  84% {
+    opacity: 0.6;
+    transform: translate3d(0, 0, 0) scaleY(1) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleY(1) scaleX(1);
+  }
+}
+
+@keyframes vfx-b-bastion-flash-kf {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-bastion-square-wave-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  16% {
+    opacity: 0.95;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}
+
+@keyframes vfx-b-bastion-dust-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.45);
+  }
+  20% {
+    opacity: 0.88;
+    transform: translate3d(calc(var(--vfx-b-dx, 14px) * 0.35), calc(var(--vfx-b-dy, 14px) * 0.35), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--vfx-b-dx, 14px), var(--vfx-b-dy, 14px), 0) scale(1.55);
+  }
+}
+
+.vfx-b-bastion-drop {
+  opacity: 0;
+  animation: vfx-b-bastion-drop-kf 260ms cubic-bezier(0.32, 0.04, 0.86, 0.36) both;
+}
+
+.vfx-b-bastion-flash {
+  opacity: 0;
+  animation: vfx-b-bastion-flash-kf 340ms ease-out both;
+}
+
+.vfx-b-bastion-square-wave {
+  opacity: 0;
+  animation: vfx-b-bastion-square-wave-kf 380ms cubic-bezier(0.2, 0.88, 0.32, 1) both;
+}
+
+.vfx-b-bastion-dust {
+  opacity: 0;
+  animation: vfx-b-bastion-dust-kf 360ms ease-out both;
+}
+
+/* ---- 3. Knight Roundup (Конная облава) ---- */
+
+@keyframes vfx-b-roundup-cell-kf {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-roundup-ring-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes vfx-b-herd-draw-kf {
+  0% {
+    stroke-dashoffset: var(--vfx-b-dash, 340);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.95;
+  }
+  52% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-herd-arrow-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  28% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+  74% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes vfx-b-herd-arrive-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  24% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
+}
+
+.vfx-b-roundup-cell {
+  opacity: 0;
+  animation: vfx-b-roundup-cell-kf 540ms ease-out both;
+}
+
+.vfx-b-roundup-ring {
+  opacity: 0;
+  animation: vfx-b-roundup-ring-kf 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vfx-b-herd-line {
+  opacity: 0;
+  animation: vfx-b-herd-draw-kf 660ms cubic-bezier(0.22, 0.84, 0.32, 1) both;
+}
+
+.vfx-b-herd-arrow {
+  opacity: 0;
+  animation: vfx-b-herd-arrow-kf 440ms ease-out both;
+}
+
+.vfx-b-herd-arrive {
+  opacity: 0;
+  animation: vfx-b-herd-arrive-kf 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- 4. Interrogation (Допрос) ---- */
+
+@keyframes vfx-b-interrog-beam-kf {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.92;
+  }
+  68% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-interrog-dash-kf {
+  0% {
+    stroke-dashoffset: 144;
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.96;
+  }
+  72% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-spotlight-pool-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  20% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+  76% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes vfx-b-spotlight-ring-kf {
+  0% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+  24% {
+    opacity: 0.96;
+    transform: scale(0.98);
+  }
+  76% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes vfx-b-spotlight-reticle-kf {
+  0% {
+    opacity: 0;
+    transform: rotate(-35deg) scale(1.25);
+  }
+  24% {
+    opacity: 0.9;
+    transform: rotate(25deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(125deg) scale(0.92);
+  }
+}
+
+/* Dramatic real-king reveal (800x800 full-board turquoise + gold burst) */
+
+@keyframes vfx-b-reveal-board-flash-kf {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.42;
+  }
+  38% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-reveal-border-kf {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.96;
+  }
+  58% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-b-reveal-core-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  18% {
+    opacity: 0.95;
+    transform: scale(1.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes vfx-b-reveal-wave-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+  12% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(7.2);
+  }
+}
+
+@keyframes vfx-b-reveal-spark-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--vfx-b-dx, 140px), var(--vfx-b-dy, -140px), 0) scale(0.22);
+  }
+}
+
+.vfx-b-interrog-beam {
+  opacity: 0;
+  animation: vfx-b-interrog-beam-kf 480ms ease-out both;
+}
+
+.vfx-b-interrog-dash {
+  opacity: 0;
+  animation: vfx-b-interrog-dash-kf 480ms linear both;
+}
+
+.vfx-b-spotlight-pool {
+  opacity: 0;
+  animation: vfx-b-spotlight-pool-kf 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vfx-b-spotlight-ring {
+  opacity: 0;
+  animation: vfx-b-spotlight-ring-kf 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vfx-b-spotlight-reticle {
+  opacity: 0;
+  animation: vfx-b-spotlight-reticle-kf 660ms ease-out both;
+}
+
+.vfx-b-reveal-board-flash {
+  opacity: 0;
+  animation: vfx-b-reveal-board-flash-kf 780ms ease-out both;
+}
+
+.vfx-b-reveal-border {
+  opacity: 0;
+  animation: vfx-b-reveal-border-kf 820ms ease-out both;
+}
+
+.vfx-b-reveal-core {
+  opacity: 0;
+  animation: vfx-b-reveal-core-kf 540ms ease-out both;
+}
+
+.vfx-b-reveal-wave {
+  opacity: 0;
+  animation: vfx-b-reveal-wave-kf 760ms cubic-bezier(0.16, 0.86, 0.3, 1) both;
+}
+
+.vfx-b-reveal-spark {
+  opacity: 0;
+  animation: vfx-b-reveal-spark-kf 740ms cubic-bezier(0.16, 0.88, 0.3, 1) both;
+}
