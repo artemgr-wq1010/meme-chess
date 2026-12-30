@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   Bot,
   Check,
   Clock,
   Layers,
+  Loader2,
   Swords,
   User,
-  Zap,
 } from 'lucide-react';
 import {
   ABILITY_TARGETING_LABELS,
@@ -44,30 +43,19 @@ function DeckSlotRow({ label, color, cards, isBot = false, botProfile = null, al
         className={`flex items-center gap-1.5 ${isRight ? 'flex-row-reverse' : ''}`}
       >
         <span
-          style={
-            botProfile
-              ? {
-                  backgroundColor: `${botProfile.accent}22`,
-                  borderColor: `${botProfile.accent}70`,
-                  color: botProfile.accent,
-                }
-              : undefined
-          }
           className={[
             'flex h-5 w-5 shrink-0 items-center justify-center rounded border',
-            !botProfile && color === COLORS.WHITE
-              ? 'border-[#d8dee9]/60 bg-[#eceff4] text-[#16161a]'
-              : !botProfile
-                ? 'border-[#3d3d4a] bg-[#121215] text-[#e5e7eb]'
-                : '',
+            color === COLORS.WHITE
+              ? 'border-[#b8b3a8] bg-[#f3f1ed] text-[#1c1a17]'
+              : 'border-[#57524b] bg-[#262421] text-[#f3f1ed]',
           ].join(' ')}
         >
-          <AvatarIcon className="h-3 w-3" strokeWidth={2.2} />
+          <AvatarIcon className="h-3 w-3" strokeWidth={2} />
         </span>
-        <span className="font-display truncate text-xs font-extrabold text-white">
+        <span className="font-display truncate text-xs font-bold text-[var(--text-main)]">
           {label}
         </span>
-        <span className="font-mono text-[10px] font-semibold text-[#7c8392]">
+        <span className="font-mono text-[10px] font-semibold text-[var(--text-muted)]">
           {cards.length}/{DRAFT_ROUNDS}
         </span>
       </div>
@@ -79,9 +67,9 @@ function DeckSlotRow({ label, color, cards, isBot = false, botProfile = null, al
             return (
               <div
                 key={slotIdx}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-dashed border-[#343440] bg-[#121215]/90 sm:h-10 sm:w-10 sm:rounded-lg"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-dashed border-[var(--border-main)] bg-[var(--bg-main)] sm:h-9 sm:w-9"
               >
-                <span className="font-mono text-[9px] text-[#4b5563] sm:text-[10px]">
+                <span className="font-mono text-[9px] text-[var(--text-muted)] sm:text-[10px]">
                   {slotIdx + 1}
                 </span>
               </div>
@@ -95,22 +83,18 @@ function DeckSlotRow({ label, color, cards, isBot = false, botProfile = null, al
             <div
               key={card.id}
               title={`${card.name} (${card.cost} ЭН)`}
-              style={{
-                backgroundColor: cat.iconBg,
-                borderColor: cat.accent,
-                boxShadow: `0 0 10px -2px ${cat.glow}`,
-              }}
-              className="animate-piece-spawn relative flex h-7 w-7 items-center justify-center rounded-md border sm:h-10 sm:w-10 sm:rounded-lg"
+              className="animate-piece-spawn relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-card)] sm:h-9 sm:w-9"
             >
-              <Icon
-                style={{ color: cat.accent }}
-                className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5"
-                strokeWidth={2.2}
-              />
               <span
-                style={{ backgroundColor: cat.badgeBg, color: cat.badgeText }}
-                className="font-display absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded px-0.5 text-[8px] font-extrabold leading-none shadow sm:h-4 sm:min-w-4 sm:text-[9px]"
-              >
+                aria-hidden="true"
+                style={{ backgroundColor: cat.accent }}
+                className="absolute inset-x-0 top-0 h-[3px]"
+              />
+              <Icon
+                className="h-3.5 w-3.5 text-[var(--text-main)] sm:h-4 sm:w-4"
+                strokeWidth={2}
+              />
+              <span className="font-mono absolute right-0.5 bottom-0 text-[8px] font-bold leading-none text-[var(--accent)]">
                 {card.cost}
               </span>
             </div>
@@ -121,23 +105,14 @@ function DeckSlotRow({ label, color, cards, isBot = false, botProfile = null, al
   );
 }
 
-function SummaryDeckColumn({ title, cards, color, botProfile = null }) {
+function SummaryDeckColumn({ title, cards, color }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[#2c2c35] bg-[#121215] p-3">
-      <div className="flex items-center justify-between gap-2 border-b border-[#2c2c35] pb-2">
-        <span className="font-display text-sm font-extrabold text-white">
+    <div className="flex flex-col gap-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-sidebar)] p-3">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-main)] pb-2">
+        <span className="font-display text-sm font-bold text-[var(--text-main)]">
           {title}
         </span>
-        <span
-          style={botProfile ? { color: botProfile.accent } : undefined}
-          className={`font-mono text-[10px] font-bold uppercase ${
-            !botProfile
-              ? color === COLORS.WHITE
-                ? 'text-[#26c2a3]'
-                : 'text-[#9ca3af]'
-              : ''
-          }`}
-        >
+        <span className="font-mono text-[10px] font-medium text-[var(--text-muted)]">
           {color === COLORS.WHITE ? 'Белые' : 'Чёрные'}
         </span>
       </div>
@@ -150,37 +125,31 @@ function SummaryDeckColumn({ title, cards, color, botProfile = null }) {
           return (
             <div
               key={card.id}
-              style={{
-                borderColor: cat.accentSoft,
-                backgroundImage: cat.gradientMuted,
-              }}
-              className="flex items-center justify-between gap-2 rounded-lg border bg-[#1e1e24] px-2.5 py-2"
+              className="relative flex items-center justify-between gap-2 overflow-hidden rounded-md border border-[var(--border-main)] bg-[var(--bg-card)] px-2.5 py-2"
             >
-              <div className="flex min-w-0 items-center gap-2">
-                <span
-                  style={{ backgroundColor: cat.iconBg, color: cat.accent }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-                >
-                  <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
-                </span>
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: cat.accent }}
+                className="absolute inset-y-0 left-0 w-[3px]"
+              />
+              <div className="flex min-w-0 items-center gap-2 pl-1">
+                <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--text-main)]" strokeWidth={2} />
                 <div className="min-w-0">
-                  <span className="font-display block truncate text-xs font-extrabold text-white">
+                  <span className="font-display block truncate text-xs font-bold text-[var(--text-main)]">
                     {card.name}
                   </span>
-                  <span
-                    style={{ color: cat.accent }}
-                    className="block font-mono text-[9px] font-bold uppercase"
-                  >
+                  <span className="flex items-center gap-1 font-mono text-[9px] text-[var(--text-secondary)]">
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: cat.accent }}
+                      className="h-1.5 w-1.5 rounded-full"
+                    />
                     {cat.label}
                   </span>
                 </div>
               </div>
 
-              <span
-                style={{ backgroundColor: cat.badgeBg, color: cat.badgeText }}
-                className="font-display inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-extrabold"
-              >
-                <Zap className="h-2.5 w-2.5" />
+              <span className="font-display inline-flex shrink-0 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-sidebar)] px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[var(--accent)]">
                 {card.cost}
               </span>
             </div>
@@ -199,24 +168,42 @@ export function DraftScreen({
   timeControl = null,
   onComplete,
   onBack,
+  onlineState = null,
+  myColor = null,
+  whiteName = null,
+  blackName = null,
+  onOnlinePick = null,
+  onlineSubmitting = false,
+  backLabel = 'Назад к настройкам',
 }) {
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [whiteCards, setWhiteCards] = useState([]);
-  const [blackCards, setBlackCards] = useState([]);
+  const [localRoundIndex, setLocalRoundIndex] = useState(0);
+  const [localWhiteCards, setLocalWhiteCards] = useState([]);
+  const [localBlackCards, setLocalBlackCards] = useState([]);
   const [hoveredIndex, setHoveredIndex] = useState(null);
-  const [isCompleted, setIsCompleted] = useState(false);
+  const [localCompleted, setLocalCompleted] = useState(false);
 
   const launchTimerRef = useRef(null);
   const completedRef = useRef(false);
 
-  const isBotMatch = opponentMode === OPPONENT_MODES.BOT;
-  const totalRounds = Math.min(DRAFT_ROUNDS, pairs.length);
-  const currentPair = !isCompleted ? pairs[roundIndex] ?? null : null;
-  const pickerColor = getDraftPickerColor(roundIndex, opponentMode);
-  const isWhitePicking = pickerColor === COLORS.WHITE;
+  const isOnline = Boolean(onlineState);
+  const effectivePairs = isOnline ? onlineState.pairs : pairs;
+  const roundIndex = isOnline ? onlineState.round : localRoundIndex;
+  const whiteCards = isOnline ? onlineState.whiteCards : localWhiteCards;
+  const blackCards = isOnline ? onlineState.blackCards : localBlackCards;
 
-  const whiteLabel = isBotMatch ? 'Вы' : 'Белые';
-  const blackLabel = isBotMatch ? botProfile?.name ?? 'Бот' : 'Чёрные';
+  const isBotMatch = !isOnline && opponentMode === OPPONENT_MODES.BOT;
+  const totalRounds = Math.min(DRAFT_ROUNDS, effectivePairs.length);
+  const isCompleted = isOnline ? roundIndex >= totalRounds : localCompleted;
+  const currentPair = !isCompleted ? effectivePairs[roundIndex] ?? null : null;
+  const pickerColor = isOnline
+    ? onlineState.pickerColor
+    : getDraftPickerColor(roundIndex, opponentMode);
+  const isWhitePicking = pickerColor === COLORS.WHITE;
+  const isMyOnlineTurn = !isOnline || myColor === pickerColor;
+  const canPickNow = !isCompleted && Boolean(currentPair) && isMyOnlineTurn && !onlineSubmitting;
+
+  const whiteLabel = whiteName || (isBotMatch ? 'Вы' : 'Белые');
+  const blackLabel = blackName || (isBotMatch ? botProfile?.name ?? 'Бот' : 'Чёрные');
 
   const triggerLaunch = useCallback(
     (finalWhite, finalBlack) => {
@@ -248,7 +235,13 @@ export function DraftScreen({
 
   const handlePick = useCallback(
     (chosenIndex) => {
-      if (isCompleted || !currentPair) {
+      if (!canPickNow) {
+        return;
+      }
+
+      if (isOnline) {
+        setHoveredIndex(null);
+        onOnlinePick?.(chosenIndex);
         return;
       }
 
@@ -269,20 +262,22 @@ export function DraftScreen({
           ? [...blackCards, resolved.pickedCard]
           : [...blackCards, resolved.givenCard];
 
-      setWhiteCards(nextWhite);
-      setBlackCards(nextBlack);
+      setLocalWhiteCards(nextWhite);
+      setLocalBlackCards(nextBlack);
 
       if (roundIndex + 1 >= totalRounds) {
-        setIsCompleted(true);
+        setLocalCompleted(true);
         launchTimerRef.current = window.setTimeout(() => {
           triggerLaunch(nextWhite, nextBlack);
         }, AUTO_LAUNCH_DELAY_MS);
       } else {
-        setRoundIndex((prev) => prev + 1);
+        setLocalRoundIndex((prev) => prev + 1);
       }
     },
     [
-      isCompleted,
+      canPickNow,
+      isOnline,
+      onOnlinePick,
       currentPair,
       pickerColor,
       whiteCards,
@@ -295,7 +290,7 @@ export function DraftScreen({
 
   // Keyboard shortcuts: 1 / 2 to pick card cleanly regardless of keyboard layout
   useEffect(() => {
-    if (isCompleted || !currentPair) {
+    if (!canPickNow) {
       return undefined;
     }
 
@@ -329,89 +324,71 @@ export function DraftScreen({
       aria-label="Экран драфта колоды"
       className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center py-2 sm:py-4"
     >
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-[#343440] bg-[#1e1e24] shadow-2xl shadow-black/70">
-        {/* Top bar: Round progress, active picker badge, and live 4+4 deck slots */}
-        <div className="flex flex-col gap-3.5 border-b border-[#2c2c35] bg-[#18181f] px-4 py-3.5 sm:px-6 sm:py-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#26c2a3]/18 text-[#26c2a3]">
-                <Layers className="h-4 w-4" strokeWidth={2.2} />
-              </span>
-              <span className="font-display text-sm font-extrabold tracking-tight text-white sm:text-base">
-                {isCompleted
-                  ? 'Драфт завершён'
-                  : `Раунд ${roundIndex + 1} из ${totalRounds}`}
-              </span>
+      <div className="flex flex-col overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)]">
+        {/* Top bar: Round progress, calm helper line, and live 4+4 deck slots */}
+        <div className="flex flex-col gap-3.5 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)] px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <Layers className="h-4 w-4 text-[var(--accent)]" strokeWidth={2} />
+                <span className="font-display text-sm font-extrabold tracking-tight text-[var(--text-main)] sm:text-base">
+                  {isCompleted
+                    ? 'Драфт завершён'
+                    : `Раунд ${roundIndex + 1} из ${totalRounds}`}
+                </span>
 
-              {/* 4-segment progress pills */}
-              <div className="ml-1 hidden items-center gap-1 sm:flex" aria-hidden="true">
-                {SLOT_INDICES.map((step) => {
-                  const isDone = isCompleted || step < roundIndex;
-                  const isCurrent = !isCompleted && step === roundIndex;
-                  return (
-                    <span
-                      key={step}
-                      className={[
-                        'h-1.5 rounded-full transition-all duration-200',
-                        isDone
-                          ? 'w-5 bg-[#26c2a3]'
-                          : isCurrent
-                            ? 'w-7 bg-white'
-                            : 'w-4 bg-[#2c2c35]',
-                      ].join(' ')}
-                    />
-                  );
-                })}
+                {/* 4-segment progress pills */}
+                <div className="ml-1 hidden items-center gap-1 sm:flex" aria-hidden="true">
+                  {SLOT_INDICES.map((step) => {
+                    const isDone = isCompleted || step < roundIndex;
+                    const isCurrent = !isCompleted && step === roundIndex;
+                    return (
+                      <span
+                        key={step}
+                        className={[
+                          'h-1.5 rounded-full transition-all duration-200',
+                          isDone
+                            ? 'w-5 bg-[var(--accent)]'
+                            : isCurrent
+                              ? 'w-7 bg-[#f3f1ed]'
+                              : 'w-4 bg-[var(--border-main)]',
+                        ].join(' ')}
+                      />
+                    );
+                  })}
+                </div>
               </div>
+
+              {!isCompleted && (
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {isOnline
+                    ? isMyOnlineTurn
+                      ? 'Ваш выбор: возьмите 1 карту себе, вторая уйдёт сопернику. Клавиши 1 или 2.'
+                      : 'Выбирает соперник... Как только он определится, раунд обновится автоматически.'
+                    : isBotMatch
+                      ? 'Выберите 1 карту себе, вторая уйдёт боту. Клавиши 1 или 2.'
+                      : isWhitePicking
+                        ? 'Выбирают белые — вторая карта уйдёт чёрным. Клавиши 1 или 2.'
+                        : 'Выбирают чёрные — вторая карта уйдёт белым. Клавиши 1 или 2.'}
+                </p>
+              )}
             </div>
 
             {/* Active match meta pills */}
-            <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#9ca3af]">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-secondary)]">
               {modeConfig && (
-                <span className="rounded bg-[#26c2a3]/14 px-2 py-0.5 font-semibold text-[#26c2a3]">
+                <span className="rounded border border-[var(--border-main)] bg-[var(--bg-card)] px-2 py-0.5 font-medium text-[var(--text-main)]">
                   {modeConfig.name}
                 </span>
               )}
               {timeControl && (
-                <span className="inline-flex items-center gap-1 rounded border border-[#2c2c35] bg-[#121215] px-2 py-0.5 font-semibold text-[#d1d5db]">
-                  <Clock className="h-2.5 w-2.5 text-[#9ca3af]" />
+                <span className="inline-flex items-center gap-1 rounded border border-[var(--border-main)] bg-[var(--bg-card)] px-2 py-0.5 font-medium text-[var(--text-main)]">
+                  <Clock className="h-2.5 w-2.5 text-[var(--text-secondary)]" />
                   {timeControl.label}
                 </span>
               )}
             </div>
           </div>
-
-          {/* Prominent picker banner */}
-          {!isCompleted && (
-            <div
-              className={[
-                'flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2 transition-colors',
-                isWhitePicking
-                  ? 'border-[#26c2a3]/60 bg-[#26c2a3]/12'
-                  : 'border-[#f59e0b]/60 bg-[#f59e0b]/12',
-              ].join(' ')}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={[
-                    'h-2.5 w-2.5 rounded-full',
-                    isWhitePicking ? 'bg-[#26c2a3]' : 'bg-[#f59e0b]',
-                  ].join(' ')}
-                />
-                <span className="font-display text-xs font-extrabold text-white sm:text-sm">
-                  {isBotMatch
-                    ? 'Ваш выбор — заберите 1 карту, вторая уйдёт боту'
-                    : isWhitePicking
-                      ? 'Выбирают белые'
-                      : 'Выбирают чёрные'}
-                </span>
-              </div>
-
-              <span className="hidden font-mono text-[11px] text-[#9ca3af] sm:inline">
-                Клавиши 1 или 2
-              </span>
-            </div>
-          )}
 
           {/* Live 4 vs 4 deck slots */}
           <div className="flex items-center justify-between gap-3 pt-0.5">
@@ -421,7 +398,7 @@ export function DraftScreen({
               cards={whiteCards}
               align="left"
             />
-            <span className="font-display shrink-0 text-xs font-extrabold text-[#4b5563]">
+            <span className="font-display shrink-0 text-xs font-bold text-[var(--text-muted)]">
               VS
             </span>
             <DeckSlotRow
@@ -439,14 +416,9 @@ export function DraftScreen({
         <div className="p-3 sm:p-6">
           {isCompleted ? (
             <div className="flex flex-col gap-4">
-              <div className="text-center">
-                <span className="font-mono text-[11px] font-semibold tracking-widest text-[#26c2a3] uppercase">
-                  Колоды собраны
-                </span>
-                <h2 className="font-display mt-1 text-lg font-extrabold text-white sm:text-xl">
-                  {whiteLabel} против {blackLabel}
-                </h2>
-              </div>
+              <h2 className="font-display text-center text-lg font-extrabold text-[var(--text-main)] sm:text-xl">
+                {whiteLabel} против {blackLabel}
+              </h2>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <SummaryDeckColumn
@@ -458,7 +430,6 @@ export function DraftScreen({
                   title={blackLabel}
                   cards={blackCards}
                   color={COLORS.BLACK}
-                  botProfile={botProfile}
                 />
               </div>
 
@@ -469,17 +440,31 @@ export function DraftScreen({
                   onClick={() => triggerLaunch(whiteCards, blackCards)}
                   className="w-full sm:w-auto sm:min-w-[220px]"
                 >
-                  <Swords className="h-4.5 w-4.5" />
-                  В бой!
+                  <Swords className="h-4 w-4" />
+                  В бой
                 </Button>
               </div>
             </div>
           ) : (
             currentPair && (
-              <div
-                key={`draft-round-${roundIndex}`}
-                className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5"
-              >
+              <div className="flex flex-col gap-3">
+                {isOnline && !isMyOnlineTurn && (
+                  <div
+                    role="status"
+                    className="flex items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-sidebar)] px-4 py-2.5 text-sm font-semibold text-[var(--text-main)]"
+                  >
+                    <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
+                    <span>Выбирает соперник...</span>
+                  </div>
+                )}
+
+                <div
+                  key={`draft-round-${roundIndex}`}
+                  className={[
+                    'grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5',
+                    !canPickNow ? 'pointer-events-none opacity-60' : '',
+                  ].join(' ')}
+                >
                 {currentPair.map((ability, idx) => {
                   const Icon = getAbilityIcon(ability);
                   const cat = getCategoryTheme(ability.category);
@@ -490,14 +475,15 @@ export function DraftScreen({
                     ? `${ability.maxUsesPerMatch} / матч`
                     : 'Без лимита';
 
-                  const isHovered = hoveredIndex === idx;
+                  const isHovered = canPickNow && hoveredIndex === idx;
                   const isOtherHovered =
-                    hoveredIndex !== null && hoveredIndex !== idx;
+                    canPickNow && hoveredIndex !== null && hoveredIndex !== idx;
 
                   return (
                     <button
                       key={ability.id}
                       type="button"
+                      disabled={!canPickNow}
                       onClick={() => handlePick(idx)}
                       onMouseEnter={() => setHoveredIndex(idx)}
                       onMouseLeave={() =>
@@ -507,27 +493,21 @@ export function DraftScreen({
                       onBlur={() =>
                         setHoveredIndex((prev) => (prev === idx ? null : prev))
                       }
-                      style={{
-                        backgroundImage: cat.gradientReady,
-                        borderColor: isHovered ? cat.accent : cat.accentSoft,
-                        boxShadow: isHovered
-                          ? `0 18px 38px -10px ${cat.glow}, 0 0 0 1px ${cat.accent}`
-                          : undefined,
-                      }}
+                      style={{ backgroundImage: cat.tint }}
                       className={[
-                        'group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-[#191921] text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
+                        'group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-lg border text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                         isHovered
-                          ? '-translate-y-1.5 scale-[1.01]'
+                          ? 'ui-accent-glow-sm -translate-y-1 border-[var(--accent)] bg-[var(--bg-elevated)]'
                           : isOtherHovered
-                            ? 'scale-[0.985] opacity-70'
-                            : 'hover:-translate-y-1',
+                            ? 'border-[var(--border-main)] bg-[var(--bg-card)] opacity-75'
+                            : 'border-[var(--border-strong)] bg-[var(--bg-card)] hover:-translate-y-1 hover:border-[var(--accent)] hover:bg-[var(--bg-card-hover)]',
                       ].join(' ')}
                     >
-                      {/* Top category bar */}
+                      {/* 3px top category bar */}
                       <span
                         aria-hidden="true"
                         style={{ backgroundColor: cat.accent }}
-                        className="absolute inset-x-0 top-0 z-20 h-[3.5px]"
+                        className="ui-card-topbar absolute inset-x-0 top-0 z-20 h-[3px]"
                       />
 
                       {/* Preview board + cost & hotkey badges */}
@@ -539,19 +519,12 @@ export function DraftScreen({
                         />
 
                         {/* Hotkey indicator (1 / 2) */}
-                        <span className="font-mono absolute top-4 left-4 z-20 flex h-6 w-6 items-center justify-center rounded-md border border-[#3d3d4a] bg-[#121215]/90 text-xs font-bold text-[#e5e7eb] shadow-md sm:top-5 sm:left-5">
+                        <span className="font-mono absolute top-4 left-4 z-20 flex h-6 w-6 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-sidebar)]/95 text-xs font-bold text-[var(--text-main)] sm:top-5 sm:left-5">
                           {idx + 1}
                         </span>
 
                         {/* High-contrast energy cost badge */}
-                        <span
-                          style={{
-                            backgroundColor: cat.badgeBg,
-                            color: cat.badgeText,
-                          }}
-                          className="font-display absolute top-4 right-4 z-20 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold leading-none shadow-lg shadow-black/50 sm:top-5 sm:right-5 sm:text-sm"
-                        >
-                          <Zap className="h-3.5 w-3.5" />
+                        <span className="font-display absolute top-4 right-4 z-20 inline-flex items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-sidebar)] px-2.5 py-1 text-xs font-extrabold leading-none tabular-nums text-[var(--accent)] sm:top-5 sm:right-5 sm:text-sm">
                           {ability.cost}
                         </span>
                       </div>
@@ -560,36 +533,33 @@ export function DraftScreen({
                       <div className="flex flex-1 flex-col justify-between gap-3 p-3.5 pt-2.5 sm:p-4 sm:pt-3">
                         <div>
                           <div className="flex items-center gap-2.5">
-                            <span
-                              style={{
-                                backgroundColor: cat.iconBg,
-                                color: cat.accent,
-                              }}
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9"
-                            >
-                              <Icon className="h-4 w-4 sm:h-4.5 sm:w-4.5" strokeWidth={2.2} />
-                            </span>
+                            <Icon
+                              className="h-4.5 w-4.5 shrink-0 text-[var(--text-main)]"
+                              strokeWidth={2}
+                            />
                             <div className="min-w-0">
-                              <span
-                                style={{ color: cat.accent }}
-                                className="block font-mono text-[10px] font-bold leading-none tracking-wider uppercase"
-                              >
-                                {cat.label}
+                              <span className="flex items-center gap-1.5 font-mono text-[10px] font-medium leading-none text-[var(--text-secondary)]">
+                                <span
+                                  aria-hidden="true"
+                                  style={{ backgroundColor: cat.accent }}
+                                  className="h-1.5 w-1.5 rounded-full"
+                                />
+                                <span>{cat.label}</span>
                               </span>
-                              <h3 className="font-display mt-0.5 truncate text-base font-extrabold tracking-tight text-white sm:text-lg">
+                              <h3 className="font-display mt-0.5 truncate text-base font-bold tracking-tight text-[var(--text-main)] sm:text-lg">
                                 {ability.name}
                               </h3>
                             </div>
                           </div>
 
-                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#c2c7d1] sm:text-[13px]">
+                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
                             {ability.description}
                           </p>
                         </div>
 
                         {/* Interactive action pill + compact meta */}
-                        <div className="flex items-center justify-between gap-2 border-t border-[#2c2c35]/80 pt-2.5">
-                          <span className="truncate font-mono text-[10px] text-[#8b92a1]">
+                        <div className="flex items-center justify-between gap-2 border-t border-[var(--border-main)] pt-2.5">
+                          <span className="truncate font-mono text-[10px] text-[var(--text-muted)]">
                             {targetingLabel} · {limitLabel}
                             {ability.onlyFirstTurns
                               ? ` · Ход ≤ ${ability.onlyFirstTurns}`
@@ -600,26 +570,16 @@ export function DraftScreen({
                           </span>
 
                           {isHovered ? (
-                            <span
-                              style={{
-                                backgroundColor: cat.badgeBg,
-                                color: cat.badgeText,
-                              }}
-                              className="font-display inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-extrabold shadow-sm"
-                            >
-                              <Check className="h-3 w-3" strokeWidth={2.8} />
+                            <span className="font-display inline-flex shrink-0 items-center gap-1 rounded bg-[var(--accent)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-text)]">
+                              <Check className="h-3 w-3" strokeWidth={2.6} />
                               Взять себе
                             </span>
                           ) : isOtherHovered ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#3d3d4a] bg-[#121215] px-2 py-1 font-mono text-[10px] font-semibold text-[#9ca3af]">
-                              <ArrowRight className="h-3 w-3" />
+                            <span className="inline-flex shrink-0 items-center rounded border border-[var(--border-main)] bg-[var(--bg-sidebar)] px-2 py-1 font-mono text-[10px] text-[var(--text-muted)]">
                               Уйдёт сопернику
                             </span>
                           ) : (
-                            <span
-                              style={{ color: cat.accent }}
-                              className="font-display shrink-0 text-[11px] font-extrabold"
-                            >
+                            <span className="font-display shrink-0 text-[11px] font-bold text-[var(--accent)]">
                               Взять себе
                             </span>
                           )}
@@ -628,6 +588,7 @@ export function DraftScreen({
                     </button>
                   );
                 })}
+                </div>
               </div>
             )
           )}
@@ -638,21 +599,19 @@ export function DraftScreen({
           style={{
             paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))',
           }}
-          className="flex items-center justify-between gap-2 border-t border-[#2c2c35] bg-[#16161b] px-3.5 pt-3 sm:px-6 sm:py-3"
+          className="flex items-center justify-between gap-2 border-t border-[var(--border-main)] bg-[var(--bg-sidebar)] px-3.5 pt-3 sm:px-6 sm:py-3"
         >
           <button
             type="button"
             onClick={handleBackClick}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-3.5 py-2 text-xs font-semibold text-[#b8beca] transition-colors hover:border-[#3d3d4a] hover:text-white sm:min-h-0 sm:py-1.5"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] sm:min-h-0 sm:py-1.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Назад к настройкам</span>
+            <span>{backLabel}</span>
           </button>
 
-          <span className="truncate font-mono text-[10px] text-[#7c8392] sm:text-[11px]">
-            {isCompleted
-              ? 'Запуск партии...'
-              : 'Часы после 1-го хода'}
+          <span className="truncate font-mono text-[10px] text-[var(--text-muted)] sm:text-[11px]">
+            {isCompleted ? 'Запуск партии...' : 'Часы после 1-го хода'}
           </span>
         </div>
       </div>

@@ -1,13 +1,44 @@
 <!doctype html>
-<html lang="ru" class="dark">
+<html lang="ru" data-ui-theme="graphite" data-ui-accent="green" data-ui-glow="off">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#16161a" />
+    <meta name="theme-color" content="#302e2b" />
+    <meta
+      name="description"
+      content="Онлайн-шахматы с колодой способностей, таймерами, драфтом и разбором партий."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="Мемные шахматы" />
+    <meta property="og:title" content="Мемные шахматы" />
+    <meta
+      property="og:description"
+      content="Онлайн-шахматы с колодой способностей, таймерами, драфтом и разбором партий."
+    />
     <title>Мемные шахматы</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('meme_chess_settings_v1');
+          var s = raw ? JSON.parse(raw) : {};
+          var themes = ['graphite', 'charcoal', 'black', 'slate', 'light'];
+          var accents = ['green', 'blue', 'teal', 'purple', 'amber', 'red', 'mono'];
+          var theme = themes.indexOf(s.uiTheme) !== -1 ? s.uiTheme : 'graphite';
+          var accent = accents.indexOf(s.uiAccent) !== -1 ? s.uiAccent : 'green';
+          var glow = s.uiGlow === true ? 'on' : 'off';
+          var r = document.documentElement;
+          r.setAttribute('data-ui-theme', theme);
+          r.setAttribute('data-ui-accent', accent);
+          r.setAttribute('data-ui-glow', glow);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,7 +46,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#16161a] text-[#f3f4f6] antialiased selection:bg-[#26c2a3] selection:text-[#081c18]">
+  <body class="bg-[var(--bg-main)] text-[var(--text-main)] antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-text)]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -10,11 +10,12 @@ export function Layout() {
   const hideMobileNav = isPlayRoute || isPuzzleSolverRoute;
   const isWideRoute =
     location.pathname === '/' ||
+    location.pathname === '/online' ||
     location.pathname === '/cards' ||
     location.pathname === '/puzzles';
 
   return (
-    <div className="flex min-h-[100dvh] w-full overflow-x-hidden overscroll-y-none text-[#f3f4f6]">
+    <div className="flex min-h-[100dvh] w-full overflow-x-hidden overscroll-y-none bg-[var(--bg-main)] text-[var(--text-main)]">
       <Navigation
         expanded={sidebarExpanded}
         onToggleExpanded={() => setSidebarExpanded((prev) => !prev)}

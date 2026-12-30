@@ -53,15 +53,19 @@ function EvalGraph({ timeline, activePly, onSelectPly }) {
   const activePoint = points[activePly] ?? points[0] ?? null;
 
   return (
-    <div className="relative overflow-hidden rounded-lg border border-[#2c2c35] bg-[#121215]">
+    <div className="relative overflow-hidden rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)]">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
         className="block h-[66px] w-full"
         aria-label="График преимущества по ходам"
       >
-        {/* Top dark half & bottom light fill */}
-        <path d={areaPath} fill="#e5e9f0" fillOpacity="0.18" />
+        {/* Theme-aware upper/lower split like Lichess/Chess.com */}
+        <rect x="0" y="0" width={width} height={midY} fill="var(--graph-top)" />
+        <rect x="0" y={midY} width={width} height={midY} fill="var(--graph-bottom)" />
+
+        {/* Muted fill under advantage curve */}
+        <path d={areaPath} fill="var(--graph-area)" />
 
         {/* Equal 0.0 midline */}
         <line
@@ -69,17 +73,17 @@ function EvalGraph({ timeline, activePly, onSelectPly }) {
           y1={midY}
           x2={width}
           y2={midY}
-          stroke="#3d3d4a"
+          stroke="var(--border-strong)"
           strokeWidth="1"
           strokeDasharray="3 3"
         />
 
-        {/* Advantage curve */}
+        {/* Crisp theme-aware advantage curve */}
         <path
           d={linePath}
           fill="none"
-          stroke="#26c2a3"
-          strokeWidth="2"
+          stroke="var(--graph-line)"
+          strokeWidth="1.8"
           strokeLinejoin="round"
         />
 
@@ -91,16 +95,16 @@ function EvalGraph({ timeline, activePly, onSelectPly }) {
               y1="0"
               x2={activePoint.x}
               y2={height}
-              stroke="#26c2a3"
+              stroke="var(--accent)"
               strokeOpacity="0.7"
-              strokeWidth="1.5"
+              strokeWidth="1.2"
             />
             <circle
               cx={activePoint.x}
               cy={activePoint.y}
-              r="4"
-              fill="#26c2a3"
-              stroke="#121215"
+              r="3.5"
+              fill="var(--accent)"
+              stroke="var(--bg-sidebar)"
               strokeWidth="1.5"
             />
           </>
@@ -121,7 +125,7 @@ function EvalGraph({ timeline, activePly, onSelectPly }) {
             onClick={() => onSelectPly(item.ply)}
             aria-label={`Перейти на ход ${item.ply}`}
             title={`Ход ${item.ply}`}
-            className="h-full w-full cursor-pointer bg-transparent hover:bg-white/5 focus-visible:bg-[#26c2a3]/20 focus-visible:outline-none"
+            className="h-full w-full cursor-pointer bg-transparent hover:bg-white/5 focus-visible:bg-white/10 focus-visible:outline-none"
           />
         ))}
       </div>
@@ -159,7 +163,7 @@ function buildReviewRows(analyzedMoves) {
 
 function ReviewMoveButton({ move, isActive, onSelect }) {
   if (!move) {
-    return <span className="px-1.5 text-[#4b5563]">—</span>;
+    return <span className="px-1.5 text-[var(--text-muted)]">—</span>;
   }
 
   return (
@@ -169,8 +173,8 @@ function ReviewMoveButton({ move, isActive, onSelect }) {
       className={[
         'flex min-w-0 cursor-pointer items-center justify-between gap-1 rounded px-1.5 py-1 text-left transition-colors',
         isActive
-          ? 'bg-[#26c2a3]/22 text-white ring-1 ring-[#26c2a3]/70'
-          : 'text-[#d1d5db] hover:bg-[#22222c] hover:text-white',
+          ? 'bg-[var(--bg-elevated)] text-[var(--text-main)] ring-1 ring-[var(--accent)]'
+          : 'text-[var(--text-main)] hover:bg-[var(--bg-card)]',
       ].join(' ')}
     >
       <span className="truncate">{move.notation}</span>
@@ -223,7 +227,7 @@ export function GameReviewPanel({
     [analysis.moves]
   );
 
-  // Auto-play timer stepping smoothly through review moves (also triggers BoardVfxLayer!)
+  // Auto-play timer stepping smoothly through review moves (also triggers BoardVfxLayer)
   useEffect(() => {
     if (!isAutoPlaying) {
       return undefined;
@@ -269,12 +273,12 @@ export function GameReviewPanel({
   const badgeMeta = currentMove?.badgeMeta ?? null;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[#2c2c35] bg-[#1e1e24] shadow-2xl shadow-black/45">
+    <div className="flex h-full flex-col overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)]">
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#2c2c35] bg-[#1a1a20] px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)] px-4 py-3">
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-[#26c2a3]" />
-          <span className="font-display text-sm font-extrabold text-white">
+          <BarChart3 className="h-4 w-4 text-[var(--accent)]" />
+          <span className="font-display text-sm font-bold text-[var(--text-main)]">
             Разбор партии
           </span>
         </div>
@@ -289,28 +293,28 @@ export function GameReviewPanel({
               className={[
                 'flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border transition-colors',
                 isFlipped
-                  ? 'border-[#26c2a3] bg-[#26c2a3]/15 text-[#26c2a3]'
-                  : 'border-[#2c2c35] bg-[#121215] text-[#9ca3af] hover:border-[#3d3d4a] hover:text-white',
+                  ? 'border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--accent)]'
+                  : 'border-[var(--border-main)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-main)]',
               ].join(' ')}
             >
               <ArrowUpDown className="h-3.5 w-3.5" />
             </button>
           )}
-          <span className="rounded bg-[#121215] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#9ca3af]">
+          <span className="rounded bg-[var(--bg-card)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
             {reviewIndex} / {maxIndex}
           </span>
         </div>
       </div>
 
       {/* Accuracy + Advantage Graph */}
-      <div className="flex shrink-0 flex-col gap-2.5 border-b border-[#2c2c35] p-3.5">
+      <div className="flex shrink-0 flex-col gap-2.5 border-b border-[var(--border-main)] p-3.5">
         <div className="grid grid-cols-2 gap-2">
-          <div className="flex items-center justify-between rounded-lg border border-[#2c2c35] bg-[#121215] px-3 py-2">
+          <div className="flex items-center justify-between rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] px-3 py-2">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-[3px] bg-[#eceff4]" />
-              <span className="text-xs font-semibold text-[#b8beca]">Белые</span>
+              <span className="h-3 w-3 rounded-[2px] border border-black/20 bg-[#f3f1ed]" />
+              <span className="text-xs font-medium text-[var(--text-secondary)]">Белые</span>
             </div>
-            <span className="font-display text-base font-extrabold text-white">
+            <span className="font-display text-base font-bold text-[var(--text-main)] tabular-nums">
               {analysis.accuracy?.[COLORS.WHITE] !== null &&
               analysis.accuracy?.[COLORS.WHITE] !== undefined
                 ? `${analysis.accuracy[COLORS.WHITE]}%`
@@ -318,14 +322,14 @@ export function GameReviewPanel({
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1 rounded-lg border border-[#2c2c35] bg-[#121215] px-3 py-2">
+          <div className="flex items-center justify-between gap-1 rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] px-3 py-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="h-3 w-3 shrink-0 rounded-[3px] border border-[#4b5563] bg-[#1e1e24]" />
-              <span className="truncate text-xs font-semibold text-[#b8beca]">
+              <span className="h-3 w-3 shrink-0 rounded-[2px] border border-white/15 bg-[#262421]" />
+              <span className="truncate text-xs font-medium text-[var(--text-secondary)]">
                 {blackName}
               </span>
             </div>
-            <span className="font-display shrink-0 text-base font-extrabold text-white">
+            <span className="font-display shrink-0 text-base font-bold text-[var(--text-main)] tabular-nums">
               {analysis.accuracy?.[COLORS.BLACK] !== null &&
               analysis.accuracy?.[COLORS.BLACK] !== undefined
                 ? `${analysis.accuracy[COLORS.BLACK]}%`
@@ -341,10 +345,16 @@ export function GameReviewPanel({
         />
       </div>
 
-      {/* Coach commentary card */}
-      <div className="shrink-0 border-b border-[#2c2c35] p-3.5">
+      {/* Coach commentary: warm elevated card with 3px vertical bar in eval color */}
+      <div className="shrink-0 border-b border-[var(--border-main)] p-3.5">
         {currentMove ? (
-          <div className="flex items-start gap-3 rounded-xl border border-[#2c2c35] bg-[#16161c] p-3">
+          <div className="relative flex items-start gap-3 overflow-hidden rounded-md bg-[var(--bg-card-hover)] p-3 pl-4">
+            <span
+              aria-hidden="true"
+              style={{ backgroundColor: badgeMeta?.color ?? '#969188' }}
+              className="absolute inset-y-0 left-0 w-[3px]"
+            />
+
             <span
               style={
                 badgeMeta
@@ -354,39 +364,38 @@ export function GameReviewPanel({
                     }
                   : undefined
               }
-              className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#262630] text-xs font-extrabold text-white shadow-md"
+              className="font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-sidebar)] text-[11px] font-extrabold text-[var(--text-main)]"
             >
               {badgeMeta?.symbol ?? '—'}
             </span>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span
-                  style={{ color: badgeMeta?.color ?? '#e5e7eb' }}
-                  className="font-display text-xs font-extrabold"
-                >
+                <span className="font-display text-xs font-bold text-[var(--text-main)]">
                   {badgeMeta?.label ?? 'Итог'}
                 </span>
-                <span className="font-mono text-[11px] font-semibold text-white">
+                <span className="font-mono text-[11px] font-medium text-[var(--text-secondary)]">
                   · {currentMove.notation}
                 </span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#d1d5db]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-main)]/90">
                 {currentMove.comment}
               </p>
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-xl border border-[#2c2c35] bg-[#16161c] p-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#26c2a3]/15 text-[#26c2a3]">
-              <Sparkles className="h-4.5 w-4.5" />
-            </span>
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-md bg-[var(--bg-card-hover)] p-3 pl-4">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-[3px] bg-[var(--accent)]"
+            />
+            <Sparkles className="h-4.5 w-4.5 shrink-0 text-[var(--accent)]" />
             <div>
-              <span className="font-display block text-xs font-extrabold text-white">
+              <span className="font-display block text-xs font-bold text-[var(--text-main)]">
                 Стартовая позиция
               </span>
-              <p className="mt-0.5 text-xs text-[#9ca3af]">
-                Листайте ходы стрелками ← / → или кликните по графику.
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Листайте ходы клавишами влево/вправо или кликните по графику.
               </p>
             </div>
           </div>
@@ -394,7 +403,7 @@ export function GameReviewPanel({
       </div>
 
       {/* Compact badge counters (White vs Black) */}
-      <div className="shrink-0 border-b border-[#2c2c35] px-3.5 py-2.5">
+      <div className="shrink-0 border-b border-[var(--border-main)] px-3.5 py-2.5">
         <div className="grid grid-cols-3 gap-1.5">
           {REVIEW_BADGE_ORDER.map((badgeId) => {
             const meta = REVIEW_BADGES[badgeId];
@@ -405,16 +414,16 @@ export function GameReviewPanel({
               <div
                 key={badgeId}
                 title={meta.label}
-                className="flex items-center justify-between gap-1 rounded-md border border-[#282832] bg-[#121215] px-2 py-1 font-mono text-[10px]"
+                className="flex items-center justify-between gap-1 rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] px-2 py-1 font-mono text-[10px]"
               >
-                <span className="font-bold text-[#e5e7eb]">{whiteCount}</span>
+                <span className="font-bold text-[var(--text-main)]">{whiteCount}</span>
                 <span
                   style={{ backgroundColor: meta.color, color: meta.textColor }}
                   className="font-display rounded-full px-1.5 py-px text-[9px] font-extrabold leading-none"
                 >
                   {meta.symbol}
                 </span>
-                <span className="font-bold text-[#9ca3af]">{blackCount}</span>
+                <span className="font-bold text-[var(--text-secondary)]">{blackCount}</span>
               </div>
             );
           })}
@@ -424,10 +433,10 @@ export function GameReviewPanel({
       {/* Clickable 2-column move list */}
       <div
         ref={listRef}
-        className="min-h-[120px] flex-1 overflow-y-auto bg-[#121215] px-2 py-1.5 font-mono text-xs"
+        className="min-h-[120px] flex-1 overflow-y-auto bg-[var(--bg-sidebar)] px-2 py-1.5 font-mono text-xs"
       >
         {rows.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-xs text-[#6b7280]">
+          <div className="flex h-full items-center justify-center text-xs text-[var(--text-muted)]">
             Нет записанных ходов
           </div>
         ) : (
@@ -442,8 +451,8 @@ export function GameReviewPanel({
                   className={[
                     'w-full cursor-pointer rounded px-2 py-1 text-center text-[11px] transition-colors',
                     reviewIndex === row.fullWidth.ply
-                      ? 'bg-[#26c2a3]/22 text-[#26c2a3] ring-1 ring-[#26c2a3]/70'
-                      : 'bg-[#1a1a22] text-[#9ca3af] hover:text-white',
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-main)] ring-1 ring-[var(--accent)]'
+                      : 'bg-[var(--bg-main)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
                   ].join(' ')}
                 >
                   {row.fullWidth.notation}
@@ -455,9 +464,9 @@ export function GameReviewPanel({
                     reviewIndex === row.white?.ply ||
                     reviewIndex === row.black?.ply
                   }
-                  className="grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-1 rounded px-1 py-0.5 odd:bg-[#17171d]"
+                  className="grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-1 rounded px-1 py-0.5 odd:bg-[var(--bg-row-alt)]"
                 >
-                  <span className="text-[10px] text-[#6b7280]">
+                  <span className="text-[10px] text-[var(--text-muted)]">
                     {row.number}.
                   </span>
                   <ReviewMoveButton
@@ -477,12 +486,12 @@ export function GameReviewPanel({
         )}
       </div>
 
-      {/* Bottom playback controls (pinned with safe-area on mobile) + Play/Pause & Speed */}
+      {/* Bottom playback controls */}
       <div
         style={{
           paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))',
         }}
-        className="sticky bottom-0 z-20 flex shrink-0 flex-col gap-2 border-t border-[#2c2c35] bg-[#16161b]/98 px-3 pt-2.5 backdrop-blur-md lg:static lg:p-3"
+        className="sticky bottom-0 z-20 flex shrink-0 flex-col gap-2 border-t border-[var(--border-main)] bg-[var(--bg-sidebar)] px-3 pt-2.5 lg:static lg:p-3"
       >
         <div className="grid grid-cols-6 gap-1.5">
           <button
@@ -491,20 +500,20 @@ export function GameReviewPanel({
             onClick={() => stopAndCall(onFirst)}
             aria-label="В начало (Home)"
             title="В начало (Home)"
-            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] transition-colors hover:border-[#26c2a3] hover:text-white disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
+            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
           >
-            <ChevronsLeft className="h-4.5 w-4.5" />
+            <ChevronsLeft className="h-4 w-4" />
           </button>
 
           <button
             type="button"
             disabled={reviewIndex <= 0}
             onClick={() => stopAndCall(onPrev)}
-            aria-label="Предыдущий ход (←)"
-            title="Назад (←)"
-            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] transition-colors hover:border-[#26c2a3] hover:text-white disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
+            aria-label="Предыдущий ход"
+            title="Назад"
+            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
           >
-            <ChevronLeft className="h-4.5 w-4.5" />
+            <ChevronLeft className="h-4 w-4" />
           </button>
 
           <button
@@ -514,10 +523,10 @@ export function GameReviewPanel({
             aria-label={isAutoPlaying ? 'Пауза автоплея' : 'Запустить автоплей'}
             title={isAutoPlaying ? 'Пауза' : 'Автоплей'}
             className={[
-              'flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg border transition-colors disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]',
+              'flex min-h-[42px] cursor-pointer items-center justify-center rounded-md border transition-colors disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]',
               isAutoPlaying
-                ? 'border-[#26c2a3] bg-[#26c2a3] text-[#071b17]'
-                : 'border-[#26c2a3]/60 bg-[#26c2a3]/15 text-[#26c2a3] hover:bg-[#26c2a3]/25',
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--accent)] hover:border-[var(--accent)]',
             ].join(' ')}
           >
             {isAutoPlaying ? (
@@ -532,7 +541,7 @@ export function GameReviewPanel({
             onClick={handleCycleSpeed}
             aria-label={`Скорость автоплея: ${activeSpeed.label}`}
             title="Скорость автоплея"
-            className="font-mono flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#1e1e24] text-[11px] font-bold text-[#e5e7eb] transition-colors hover:border-[#26c2a3] hover:text-[#26c2a3] lg:min-h-[36px]"
+            className="font-mono flex min-h-[42px] cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[11px] font-bold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] lg:min-h-[36px]"
           >
             {activeSpeed.label}
           </button>
@@ -541,11 +550,11 @@ export function GameReviewPanel({
             type="button"
             disabled={reviewIndex >= maxIndex}
             onClick={() => stopAndCall(onNext)}
-            aria-label="Следующий ход (→)"
-            title="Вперёд (→)"
-            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] transition-colors hover:border-[#26c2a3] hover:text-white disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
+            aria-label="Следующий ход"
+            title="Вперёд"
+            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
           >
-            <ChevronRight className="h-4.5 w-4.5" />
+            <ChevronRight className="h-4 w-4" />
           </button>
 
           <button
@@ -554,9 +563,9 @@ export function GameReviewPanel({
             onClick={() => stopAndCall(onLast)}
             aria-label="В конец (End)"
             title="В конец (End)"
-            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] transition-colors hover:border-[#26c2a3] hover:text-white disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
+            className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] disabled:pointer-events-none disabled:opacity-35 lg:min-h-[36px]"
           >
-            <ChevronsRight className="h-4.5 w-4.5" />
+            <ChevronsRight className="h-4 w-4" />
           </button>
         </div>
 

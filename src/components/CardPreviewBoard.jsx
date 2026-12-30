@@ -356,7 +356,7 @@ export function CardPreviewBoard({
 
   return (
     <div
-      className={`relative ${aspectClass} w-full overflow-hidden rounded-lg bg-[#121215] ring-1 ring-[#2c2c35]/90 select-none ${className}`}
+      className={`relative ${aspectClass} w-full overflow-hidden rounded-md bg-[var(--bg-sidebar)] ring-1 ring-[var(--border-main)] select-none ${className}`}
     >
       {/* Scalable mini-board canvas */}
       <div
@@ -519,17 +519,8 @@ export function CardPreviewBoard({
 
         {/* Fallback overlay when a future card has no preview field yet */}
         {!preview && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#121215]/55 backdrop-blur-[1px]">
-            <span
-              style={{
-                backgroundColor: categoryTheme.iconBg,
-                color: categoryTheme.accent,
-                borderColor: categoryTheme.accentSoft,
-              }}
-              className="flex h-12 w-12 items-center justify-center rounded-xl border shadow-lg"
-            >
-              <FallbackIcon className="h-6 w-6" strokeWidth={2.2} />
-            </span>
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--bg-sidebar)]/65">
+            <FallbackIcon className="h-8 w-8 text-[var(--text-main)]" strokeWidth={1.9} />
           </div>
         )}
       </div>
@@ -538,7 +529,11 @@ export function CardPreviewBoard({
       {fadeBottom && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[13] h-9 bg-gradient-to-t from-[#1e1e24] via-[#1e1e24]/50 to-transparent"
+          style={{
+            backgroundImage:
+              'linear-gradient(to top, var(--bg-card) 0%, transparent 100%)',
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[13] h-8"
         />
       )}
     </div>

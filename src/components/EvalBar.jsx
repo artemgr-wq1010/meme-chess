@@ -39,18 +39,22 @@ export function EvalBar({
         aria-valuemin={-20}
         aria-valuemax={20}
         aria-valuenow={evalNumeric}
-        className={`relative flex h-6 w-full overflow-hidden rounded-md border border-[#2c2c35] bg-[#1e1e24] select-none ${
+        className={`relative flex h-6 w-full overflow-hidden rounded-md border border-[var(--border-main)] bg-[var(--eval-black)] select-none ${
           isFlipped ? 'justify-end' : 'justify-start'
         }`}
       >
         <div
           style={{ width: `${whitePct}%` }}
-          className="h-full bg-[#e5e9f0] transition-[width] duration-350 ease-out"
+          className="h-full bg-[var(--eval-white)] transition-[width] duration-350 ease-out"
         />
         <span
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 font-mono text-[10px] font-bold leading-none ${
             labelOnLeft ? 'left-2' : 'right-2'
-          } ${whiteWinning ? 'text-[#16161a]' : 'text-[#e5e9f0]'}`}
+          } ${
+            whiteWinning
+              ? 'text-[var(--eval-text-on-white)]'
+              : 'text-[var(--eval-text-on-black)]'
+          }`}
         >
           {label}
         </span>
@@ -69,27 +73,31 @@ export function EvalBar({
       aria-valuemin={-20}
       aria-valuemax={20}
       aria-valuenow={evalNumeric}
-      className={`relative flex h-full w-[26px] shrink-0 flex-col overflow-hidden rounded-md border border-[#2c2c35] bg-[#1c1c23] shadow-inner select-none ${
+      className={`relative flex h-full w-[26px] shrink-0 flex-col overflow-hidden rounded-md border border-[var(--border-main)] bg-[var(--eval-black)] select-none ${
         whiteAtTop ? 'justify-start' : 'justify-end'
       }`}
     >
-      {/* Midline tick */}
+      {/* Neutral midline tick */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px bg-[#26c2a3]/45"
+        className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px bg-[var(--border-strong)]"
       />
 
       {/* White advantage fill growing from whichever side White sits on */}
       <div
         style={{ height: `${whitePct}%` }}
-        className="w-full bg-[#e5e9f0] transition-[height] duration-350 ease-out"
+        className="w-full bg-[var(--eval-white)] transition-[height] duration-350 ease-out"
       />
 
       {/* Crisp score label pinned to the winning side */}
       <span
         className={`pointer-events-none absolute inset-x-0 z-20 text-center font-mono text-[9px] font-bold leading-none tracking-tighter ${
           labelAtTop ? 'top-1.5' : 'bottom-1.5'
-        } ${whiteWinning ? 'text-[#16161a]' : 'text-[#e5e9f0]'}`}
+        } ${
+          whiteWinning
+            ? 'text-[var(--eval-text-on-white)]'
+            : 'text-[var(--eval-text-on-black)]'
+        }`}
       >
         {label}
       </span>

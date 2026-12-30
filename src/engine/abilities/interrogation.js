@@ -30,7 +30,7 @@ function getValidInterrogationTargets(board, player) {
     null,
     (piece) =>
       piece.color === opponent &&
-      piece.type !== PIECE_TYPES.KING &&
+      piece.type === PIECE_TYPES.PAWN &&
       !hasEffect(piece, EFFECT_TYPES.WALL)
   );
 }
@@ -103,7 +103,7 @@ export const interrogationAbility = Object.freeze({
   category: ABILITY_CATEGORIES.TRAP,
   cost: 3,
   description:
-    'Притягивает выбранную фигуру врага к твоему королю и оглушает на 1 ход. Если это был скрытый король — мгновенно раскрывает его.',
+    'Притягивает выбранную пешку врага к твоему королю и оглушает на 1 ход. Если это был скрытый король — мгновенно раскрывает его.',
   targeting: ABILITY_TARGETING.PIECE,
   maxUsesPerMatch: 3,
   onlyFirstTurns: null,

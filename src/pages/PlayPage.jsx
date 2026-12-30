@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowUpDown,
   BarChart3,
@@ -78,6 +78,7 @@ import {
   MatchSetupModal,
   PlayerPanel,
 } from '../components/index.js';
+import { OnlinePlayView } from './OnlinePlayView.jsx';
 
 function getDefaultMatchConfig(presetOpponentMode = null) {
   return {
@@ -124,6 +125,17 @@ function createStateForConfig(config, draftDecks = null) {
 }
 
 export function PlayPage() {
+  const [searchParams] = useSearchParams();
+  const onlineGameId = searchParams.get('game');
+
+  if (onlineGameId) {
+    return <OnlinePlayView gameId={onlineGameId} />;
+  }
+
+  return <OfflinePlayPage />;
+}
+
+function OfflinePlayPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const routePreset = location.state ?? null;
@@ -748,7 +760,7 @@ export function PlayPage() {
     () =>
       pendingAbility
         ? getCategoryTheme(pendingAbility.category).accent
-        : '#26c2a3',
+        : '#e09f24',
     [pendingAbility]
   );
 
@@ -1286,17 +1298,17 @@ export function PlayPage() {
           aria-modal="true"
           aria-label="Журнал ходов партии"
           onClick={() => setMobileMovesOpen(false)}
-          className="fixed inset-0 z-50 flex items-end bg-[#0a0a0e]/75 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-[var(--bg-overlay)] backdrop-blur-xs lg:hidden"
         >
           <div
             onClick={(event) => event.stopPropagation()}
             style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
-            className="flex max-h-[68dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[#343440] bg-[#1e1e24] shadow-2xl"
+            className="flex max-h-[68dvh] w-full flex-col overflow-hidden rounded-t-lg border-t border-[var(--border-main)] bg-[var(--bg-card)] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#2c2c35] px-4 py-3">
+            <div className="flex items-center justify-between border-b border-[var(--border-main)] px-4 py-3">
               <div className="flex items-center gap-2">
-                <ScrollText className="h-4 w-4 text-[#26c2a3]" />
-                <span className="font-display text-sm font-extrabold text-white">
+                <ScrollText className="h-4 w-4 text-[var(--accent)]" />
+                <span className="font-display text-sm font-bold text-[var(--text-main)]">
                   Журнал ходов ({gameState.moveHistory.length})
                 </span>
               </div>
@@ -1304,7 +1316,7 @@ export function PlayPage() {
                 type="button"
                 onClick={() => setMobileMovesOpen(false)}
                 aria-label="Закрыть журнал ходов"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#121215] text-[#9ca3af] hover:text-white"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-main)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1354,20 +1366,20 @@ export function PlayPage() {
                 onClick={() => navigate('/')}
                 aria-label="Выйти в меню"
                 title="В главное меню"
-                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-2.5 text-xs font-semibold text-[#e5e7eb] active:scale-[0.98]"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-main)] active:scale-[0.98]"
               >
-                <Home className="h-3.5 w-3.5 text-[#26c2a3]" />
+                <Home className="h-3.5 w-3.5 text-[var(--accent)]" />
                 <span>Меню</span>
               </button>
 
-              <span className="truncate font-mono text-[11px] font-medium text-[#9ca3af]">
+              <span className="truncate font-mono text-[11px] font-medium text-[var(--text-secondary)]">
                 {reviewMode ? (
-                  <span className="text-[#26c2a3]">
+                  <span className="text-[var(--text-main)]">
                     Разбор · {reviewIndex}/{maxReviewIndex}
                   </span>
                 ) : (
                   <>
-                    <span className="text-[#26c2a3]">{modeConfig?.name}</span>
+                    <span className="text-[var(--text-main)]">{modeConfig?.name}</span>
                     {isTimedMatch && ` · ${activeTimeControl.label}`}
                   </>
                 )}
@@ -1380,7 +1392,7 @@ export function PlayPage() {
                 onClick={cycleBoardTheme}
                 title={`Тема доски: ${boardTheme.name}`}
                 aria-label="Сменить тему доски"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#1e1e24] text-[#b8beca] hover:text-white"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
               >
                 <Palette className="h-4 w-4" />
               </button>
@@ -1388,9 +1400,9 @@ export function PlayPage() {
                 type="button"
                 onClick={handleOpenSetup}
                 aria-label="Настройка матча и колоды"
-                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-2.5 text-xs font-semibold text-[#d1d5db] hover:border-[#26c2a3] hover:text-white"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-main)] hover:border-[var(--accent)]"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#26c2a3]" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
                 <span>Колода</span>
               </button>
             </div>
@@ -1413,17 +1425,15 @@ export function PlayPage() {
             <div
               role="region"
               aria-label="Дуэль королей"
-              className="flex items-center justify-between gap-3 rounded-lg border border-[#26c2a3] bg-[#1e1e24] px-3.5 py-2.5 shadow-md shadow-[#26c2a3]/10"
+              className="flex items-center justify-between gap-3 rounded-lg border border-[var(--accent)] bg-[var(--bg-card)] px-3.5 py-2.5"
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#26c2a3]/15 text-[#26c2a3]">
-                  <Crown className="h-4 w-4" />
-                </span>
+                <Crown className="h-4.5 w-4.5 shrink-0 text-[var(--accent)]" />
                 <div className="min-w-0">
-                  <p className="font-display text-xs font-extrabold text-white sm:text-sm">
+                  <p className="font-display text-xs font-bold text-[var(--text-main)] sm:text-sm">
                     Дуэль королей
                   </p>
-                  <p className="truncate text-[11px] text-[#9ca3af]">
+                  <p className="truncate text-[11px] text-[var(--text-secondary)]">
                     Остались только короли — можно разойтись миром.
                   </p>
                 </div>
@@ -1443,12 +1453,12 @@ export function PlayPage() {
 
           {/* Mobile game-over banner (when modal is dismissed and not in review) */}
           {isGameOver && !reviewMode && (
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#26c2a3] bg-[#1e1e24] px-3 py-2.5 lg:hidden">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--accent)] bg-[var(--bg-card)] px-3 py-2.5 lg:hidden">
               <div className="min-w-0">
-                <span className="block font-mono text-[10px] tracking-wider text-[#26c2a3] uppercase">
+                <span className="block font-mono text-[10px] text-[var(--text-secondary)]">
                   {gameOverReason}
                 </span>
-                <span className="font-display block truncate text-sm font-extrabold text-white">
+                <span className="font-display block truncate text-sm font-bold text-[var(--text-main)]">
                   {isDraw ? 'Ничья' : winnerLabel}
                 </span>
               </div>
@@ -1464,38 +1474,30 @@ export function PlayPage() {
             </div>
           )}
 
-          {/* Targeting mode prompt banner (prominent + large touch Cancel button for mobile) */}
+          {/* Targeting mode prompt banner */}
           {pendingAbility && !reviewMode && !isGameOver && (
             <div
               role="status"
-              style={{
-                borderColor: targetingAccentColor,
-                backgroundColor: '#1e1e24',
-              }}
-              className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-lg border-2 px-3 py-1.5 shadow-lg"
+              className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-lg border border-[var(--accent)] bg-[var(--bg-elevated)] px-3 py-1.5"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <Crosshair
-                  style={{ color: targetingAccentColor }}
-                  className="h-4.5 w-4.5 shrink-0"
-                />
-                <p className="truncate text-xs font-semibold text-white">
-                  <span
-                    style={{ color: targetingAccentColor }}
-                    className="font-display font-extrabold"
-                  >
+                <Crosshair className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <p className="truncate text-xs font-medium text-[var(--text-main)]">
+                  <span className="font-display font-bold">
                     {pendingAbility.name}:
                   </span>{' '}
-                  Выберите фигуру врага
-                  <span className="hidden text-[#9ca3af] sm:inline">
-                    {' '}· Esc или повторный клик для отмены
+                  {pendingAbility.id === 'interrogation'
+                    ? 'Выберите пешку врага'
+                    : 'Выберите фигуру врага'}
+                  <span className="hidden text-[var(--text-secondary)] sm:inline">
+                    {' '}· Esc для отмены
                   </span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPendingAbilityId(null)}
-                className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#3d3d4a] bg-[#121215] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:border-[#ef4444] hover:text-[#fca5a5]"
+                className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-sidebar)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)]"
               >
                 <X className="h-3.5 w-3.5" />
                 <span>Отмена</span>
@@ -1573,23 +1575,18 @@ export function PlayPage() {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Выбор фигуры при превращении пешки"
-                    className="absolute inset-0 z-40 flex items-center justify-center rounded-md bg-[#121215]/78 p-3 backdrop-blur-[2px]"
+                    className="absolute inset-0 z-40 flex items-center justify-center rounded-md bg-[var(--bg-sidebar)]/80 p-3 backdrop-blur-[2px]"
                   >
-                    <div className="w-full max-w-[300px] rounded-xl border border-[#343440] bg-[#1e1e24] p-3.5 shadow-2xl shadow-black/80">
+                    <div className="w-full max-w-[300px] rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] p-3.5 shadow-2xl">
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <div>
-                          <span className="block font-mono text-[10px] font-bold tracking-wider text-[#26c2a3] uppercase">
-                            Превращение пешки
-                          </span>
-                          <span className="font-display block text-sm font-extrabold text-white">
-                            Выберите фигуру
-                          </span>
-                        </div>
+                        <span className="font-display block text-sm font-bold text-[var(--text-main)]">
+                          Выберите фигуру
+                        </span>
                         <button
                           type="button"
                           onClick={() => setPendingPromotion(null)}
                           aria-label="Отменить ход"
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#121215] text-[#9ca3af] transition-colors hover:border-[#ef4444] hover:text-white"
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-main)]"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -1606,7 +1603,7 @@ export function PlayPage() {
                             key={option.type}
                             type="button"
                             onClick={() => handleSelectPromotion(option.type)}
-                            className="group flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-[#2c2c35] bg-[#121215] p-2 transition-all hover:-translate-y-0.5 hover:border-[#26c2a3] hover:bg-[#26c2a3]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3] active:translate-y-0"
+                            className="group flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] p-2 transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                           >
                             <div className="h-10 w-10">
                               <ChessPieceIcon
@@ -1614,7 +1611,7 @@ export function PlayPage() {
                                 color={pendingPromotion.color}
                               />
                             </div>
-                            <span className="font-display text-[11px] font-bold text-[#d1d5db] group-hover:text-white">
+                            <span className="font-display text-[11px] font-semibold text-[var(--text-secondary)] group-hover:text-[var(--text-main)]">
                               {option.label}
                             </span>
                           </button>
@@ -1661,7 +1658,7 @@ export function PlayPage() {
                   onUseAbility={handleUseAbility}
                 />
 
-                {/* Compact mobile bottom action bar (min 42-44px touch targets + safe-area) */}
+                {/* Compact mobile bottom action bar */}
                 <div
                   style={{
                     paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))',
@@ -1671,9 +1668,9 @@ export function PlayPage() {
                   <button
                     type="button"
                     onClick={handleNewGame}
-                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1 text-[10px] font-semibold text-[#d1d5db] active:scale-[0.97]"
+                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1 text-[10px] font-semibold text-[var(--text-main)] active:scale-[0.97]"
                   >
-                    <RotateCcw className="h-4 w-4 text-[#26c2a3]" />
+                    <RotateCcw className="h-4 w-4 text-[var(--accent)]" />
                     <span className="leading-none">Новая</span>
                   </button>
 
@@ -1681,7 +1678,7 @@ export function PlayPage() {
                     type="button"
                     disabled={isGameOver || isBusy}
                     onClick={handleResign}
-                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1 text-[10px] font-semibold text-[#d1d5db] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
+                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1 text-[10px] font-semibold text-[var(--text-main)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
                   >
                     <Flag className="h-4 w-4" />
                     <span className="leading-none">Сдаться</span>
@@ -1692,10 +1689,10 @@ export function PlayPage() {
                     onClick={handleToggleFlip}
                     aria-pressed={isFlipped}
                     className={[
-                      'flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border px-1 text-[10px] font-semibold active:scale-[0.97]',
+                      'flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border px-1 text-[10px] font-semibold active:scale-[0.97]',
                       isFlipped
-                        ? 'border-[#26c2a3] bg-[#26c2a3]/15 text-[#26c2a3]'
-                        : 'border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db]',
+                        ? 'border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--accent)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)]',
                     ].join(' ')}
                   >
                     <ArrowUpDown className="h-4 w-4" />
@@ -1706,12 +1703,12 @@ export function PlayPage() {
                     type="button"
                     onClick={handleToggleSound}
                     aria-pressed={soundOn}
-                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1 text-[10px] font-semibold text-[#d1d5db] active:scale-[0.97]"
+                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1 text-[10px] font-semibold text-[var(--text-main)] active:scale-[0.97]"
                   >
                     {soundOn ? (
-                      <Volume2 className="h-4 w-4 text-[#26c2a3]" />
+                      <Volume2 className="h-4 w-4 text-[var(--accent)]" />
                     ) : (
-                      <VolumeX className="h-4 w-4 text-[#6b7280]" />
+                      <VolumeX className="h-4 w-4 text-[var(--text-muted)]" />
                     )}
                     <span className="leading-none">Звук</span>
                   </button>
@@ -1719,9 +1716,9 @@ export function PlayPage() {
                   <button
                     type="button"
                     onClick={() => setMobileMovesOpen(true)}
-                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1 text-[10px] font-semibold text-[#d1d5db] active:scale-[0.97]"
+                    className="flex min-h-[42px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1 text-[10px] font-semibold text-[var(--text-main)] active:scale-[0.97]"
                   >
-                    <ScrollText className="h-4 w-4 text-[#26c2a3]" />
+                    <ScrollText className="h-4 w-4 text-[var(--accent)]" />
                     <span className="leading-none">
                       Ходы{gameState.moveHistory.length > 0 ? ` (${gameState.moveHistory.length})` : ''}
                     </span>
@@ -1732,7 +1729,7 @@ export function PlayPage() {
           </div>
         </div>
 
-        {/* RIGHT PANEL (Desktop only): switches seamlessly between Combat Panel & GameReviewPanel */}
+        {/* RIGHT PANEL (Desktop only) */}
         <aside className="hidden max-h-[calc(100dvh-32px)] w-[364px] shrink-0 flex-col lg:flex xl:w-[396px]">
           {reviewMode && analysis ? (
             <GameReviewPanel
@@ -1751,31 +1748,31 @@ export function PlayPage() {
               onExit={handleExitReview}
             />
           ) : (
-            <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[#2c2c35] bg-[#1e1e24] shadow-2xl shadow-black/45">
+            <div className="flex h-full flex-col overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)]">
               {/* Panel header: mode & setup */}
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#2c2c35] bg-[#1a1a20] px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)] px-4 py-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-display truncate text-sm font-extrabold text-white">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-display truncate text-sm font-bold text-[var(--text-main)]">
                       {isBotMatch && activeBotProfile
                         ? `${activeBotProfile.name} · ${activeBotProfile.rating}`
                         : 'Pass & Play'}
                     </span>
-                    <span className="rounded bg-[#26c2a3]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#26c2a3]">
+                    <span className="rounded border border-[var(--border-main)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-main)]">
                       {modeConfig?.name}
                     </span>
                     {matchConfig.deckMode === DECK_MODES.DRAFT && (
-                      <span className="rounded border border-[#26c2a3]/45 bg-[#26c2a3]/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#26c2a3]">
+                      <span className="rounded border border-[var(--accent)]/60 bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent)]">
                         Драфт
                       </span>
                     )}
                     {isTimedMatch && (
-                      <span className="rounded border border-[#2c2c35] bg-[#121215] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#d1d5db]">
+                      <span className="rounded border border-[var(--border-main)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)]">
                         {activeTimeControl.label}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#7c8392]">
+                  <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
                     {isDraw
                       ? 'Ничья — Пощада'
                       : isFinished
@@ -1792,22 +1789,22 @@ export function PlayPage() {
                   type="button"
                   onClick={handleOpenSetup}
                   title="Настройка матча и колоды"
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#2c2c35] bg-[#121215] px-2.5 text-xs font-semibold text-[#b8beca] transition-colors hover:border-[#26c2a3] hover:text-white"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
                   <span>Колода</span>
                 </button>
               </div>
 
-              {/* Game-over banner inside desktop panel with Review + Rematch buttons */}
+              {/* Game-over banner inside desktop panel */}
               {isGameOver && (
-                <div className="flex shrink-0 flex-col gap-2.5 border-b border-[#2c2c35] bg-[#26c2a3]/12 px-4 py-3">
+                <div className="flex shrink-0 flex-col gap-2.5 border-b border-[var(--border-main)] bg-[var(--bg-card-hover)] px-4 py-3">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="block font-mono text-[10px] font-semibold tracking-wider text-[#26c2a3] uppercase">
+                      <span className="block font-mono text-[10px] text-[var(--text-secondary)]">
                         {gameOverReason}
                       </span>
-                      <span className="font-display text-base font-extrabold text-white">
+                      <span className="font-display text-base font-bold text-[var(--text-main)]">
                         {isDraw ? 'Ничья' : winnerLabel}
                       </span>
                     </div>
@@ -1825,7 +1822,7 @@ export function PlayPage() {
                 </div>
               )}
 
-              {/* Top section: compact 2-column Chess.com move log */}
+              {/* Top section: compact 2-column move log */}
               <EventLog entries={gameState.moveHistory} variant="embedded" />
 
               {/* Middle section: energy bar (1..10) + 4 tactical ability tiles */}
@@ -1838,10 +1835,10 @@ export function PlayPage() {
                 onUseAbility={handleUseAbility}
               />
 
-              {/* Bottom control row: Новая игра, Сдаться, Звук, Тема доски */}
-              <div className="relative shrink-0 border-t border-[#2c2c35] bg-[#121215] p-3">
+              {/* Bottom control row */}
+              <div className="relative shrink-0 border-t border-[var(--border-main)] bg-[var(--bg-sidebar)] p-3">
                 {themeMenuOpen && (
-                  <div className="mb-2.5 flex items-center justify-between gap-1.5 rounded-lg border border-[#2c2c35] bg-[#1e1e24] p-1.5">
+                  <div className="mb-2.5 flex items-center justify-between gap-1.5 rounded-md border border-[var(--border-main)] bg-[var(--bg-card)] p-1.5">
                     {BOARD_THEMES.map((option) => {
                       const isActive = option.id === themeId;
                       return (
@@ -1853,10 +1850,10 @@ export function PlayPage() {
                             setThemeMenuOpen(false);
                           }}
                           className={[
-                            'flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
+                            'flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1.5 text-xs font-medium transition-colors',
                             isActive
-                              ? 'bg-[#26c2a3]/20 text-[#26c2a3] ring-1 ring-[#26c2a3]/60'
-                              : 'text-[#9ca3af] hover:bg-[#262630] hover:text-white',
+                              ? 'border border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--text-main)]'
+                              : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)]',
                           ].join(' ')}
                         >
                           <span
@@ -1880,9 +1877,9 @@ export function PlayPage() {
                     type="button"
                     onClick={handleNewGame}
                     title="Начать новую партию"
-                    className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1.5 py-2 text-[10px] font-semibold text-[#d1d5db] transition-colors hover:border-[#26c2a3] hover:text-white"
+                    className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-2 text-[10px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]"
                   >
-                    <RotateCcw className="h-4 w-4 text-[#26c2a3]" />
+                    <RotateCcw className="h-4 w-4 text-[var(--accent)]" />
                     <span className="leading-none">Новая</span>
                   </button>
 
@@ -1891,7 +1888,7 @@ export function PlayPage() {
                     disabled={isGameOver || isBusy}
                     onClick={handleResign}
                     title="Сдаться в текущей партии"
-                    className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1.5 py-2 text-[10px] font-semibold text-[#d1d5db] transition-colors hover:border-[#ef4444]/70 hover:text-[#ef4444] disabled:pointer-events-none disabled:opacity-40"
+                    className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-2 text-[10px] font-semibold text-[var(--text-main)] transition-colors hover:border-[#d9534f] hover:text-[var(--text-cost-missing)] disabled:pointer-events-none disabled:opacity-40"
                   >
                     <Flag className="h-4 w-4" />
                     <span className="leading-none">Сдаться</span>
@@ -1903,10 +1900,10 @@ export function PlayPage() {
                     aria-pressed={isFlipped}
                     title="Перевернуть доску (F)"
                     className={[
-                      'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[10px] font-semibold transition-colors',
+                      'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1.5 py-2 text-[10px] font-semibold transition-colors',
                       isFlipped
-                        ? 'border-[#26c2a3] bg-[#26c2a3]/15 text-[#26c2a3]'
-                        : 'border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] hover:border-[#3d3d4a] hover:text-white',
+                        ? 'border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--accent)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]',
                     ].join(' ')}
                   >
                     <ArrowUpDown className="h-4 w-4" />
@@ -1918,12 +1915,12 @@ export function PlayPage() {
                     onClick={handleToggleSound}
                     aria-pressed={soundOn}
                     title={soundOn ? 'Выключить звук' : 'Включить звук'}
-                    className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1.5 py-2 text-[10px] font-semibold text-[#d1d5db] transition-colors hover:border-[#3d3d4a] hover:text-white"
+                    className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-2 text-[10px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]"
                   >
                     {soundOn ? (
-                      <Volume2 className="h-4 w-4 text-[#26c2a3]" />
+                      <Volume2 className="h-4 w-4 text-[var(--accent)]" />
                     ) : (
-                      <VolumeX className="h-4 w-4 text-[#6b7280]" />
+                      <VolumeX className="h-4 w-4 text-[var(--text-muted)]" />
                     )}
                     <span className="leading-none">Звук</span>
                   </button>
@@ -1934,10 +1931,10 @@ export function PlayPage() {
                     aria-expanded={themeMenuOpen}
                     title={`Тема доски: ${boardTheme.name}`}
                     className={[
-                      'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[10px] font-semibold transition-colors',
+                      'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1.5 py-2 text-[10px] font-semibold transition-colors',
                       themeMenuOpen
-                        ? 'border-[#26c2a3] bg-[#26c2a3]/15 text-[#26c2a3]'
-                        : 'border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] hover:border-[#3d3d4a] hover:text-white',
+                        ? 'border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--accent)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]',
                     ].join(' ')}
                   >
                     <Palette className="h-4 w-4" />

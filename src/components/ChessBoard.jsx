@@ -92,7 +92,7 @@ function WallShieldBadge() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-0.5 left-0.5 z-[4] flex h-4 w-4 items-center justify-center rounded-sm border border-white/80 bg-[#121215]/95 text-[#26c2a3] shadow-sm sm:h-[18px] sm:w-[18px]"
+      className="pointer-events-none absolute bottom-0.5 left-0.5 z-[4] flex h-4 w-4 items-center justify-center rounded-sm border border-white/80 bg-[#09090b]/95 text-[#f4f4f5] shadow-sm sm:h-[18px] sm:w-[18px]"
     >
       <Shield className="h-2.5 w-2.5 fill-current sm:h-3 sm:w-3" strokeWidth={2.2} />
     </span>
@@ -254,13 +254,14 @@ export function ChessBoard({
   showCoordinates = null,
   isFlipped = false,
   isBotMatch = false,
+  viewerColor = null,
   reviewMode = false,
   clearDrawingsKey = null,
   countdown = null,
   countdownTitle = '',
   targetingMode = false,
   validTargetSquares = [],
-  targetingAccentColor = '#26c2a3',
+  targetingAccentColor = '#e09f24',
   hintSquare = null,
   disabled = false,
   onSquareClick,
@@ -621,8 +622,8 @@ export function ChessBoard({
           : undefined
       }
       className={[
-        'relative aspect-square w-full touch-none overflow-hidden rounded-md shadow-2xl shadow-black/75 select-none',
-        targetingMode ? '' : 'ring-1 ring-[#2c2c35]',
+        'relative aspect-square w-full touch-none overflow-hidden rounded-md shadow-2xl shadow-black/55 select-none',
+        targetingMode ? '' : 'ring-1 ring-[var(--border-main)]',
       ].join(' ')}
     >
       {/* Interactive 8x8 square grid in visual order (respecting isFlipped) */}
@@ -710,7 +711,7 @@ export function ChessBoard({
               aria-pressed={isSelected}
               style={{ backgroundColor: baseSquareColor }}
               className={[
-                'relative flex items-center justify-center focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#26c2a3]',
+                'relative flex items-center justify-center focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]',
                 isInteractive
                   ? dragState?.isDragging
                     ? 'cursor-grabbing'
@@ -838,11 +839,15 @@ export function ChessBoard({
           const isSnakeHead = hasEffect(piece, EFFECT_TYPES.SNAKE_HEAD);
           const isSnakeConverted = hasEffect(piece, EFFECT_TYPES.SNAKE_CONVERTED);
           // Honest stealth visibility:
+          // - Game Review: revealed for both sides so the post-game breakdown shows the full truth.
+          // - Online Match (viewerColor provided): ONLY visible if piece.color === viewerColor (spectator sees none).
           // - Vs Bot: only White (human) sees own realKing & decoyKing hints; Bot's disguise is 100% hidden.
           // - Pass & Play: completely hidden for both sides after the 1.5s pawn flash.
-          // - Game Review: revealed for both sides so the post-game breakdown shows the full truth.
-          const canSeeSecret =
-            reviewMode || (isBotMatch && piece.color === COLORS.WHITE);
+          const canSeeSecret = reviewMode
+            ? true
+            : viewerColor !== null
+              ? piece.color === viewerColor
+              : isBotMatch && piece.color === COLORS.WHITE;
           const showSecretKing =
             canSeeSecret && hasEffect(piece, EFFECT_TYPES.REAL_KING);
           const showDecoyHint =
@@ -1074,10 +1079,10 @@ export function ChessBoard({
         <div
           role="status"
           aria-live="assertive"
-          className="absolute inset-0 z-30 flex items-center justify-center bg-[#121215]/82 backdrop-blur-[2px]"
+          className="absolute inset-0 z-30 flex items-center justify-center bg-[var(--bg-sidebar)]/82 backdrop-blur-[2px]"
         >
-          <div className="relative flex min-w-52 flex-col items-center rounded-xl border-2 border-[#26c2a3] bg-[#16161a] px-10 py-8 text-center shadow-2xl shadow-[#26c2a3]/20">
-            <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#26c2a3] uppercase">
+          <div className="relative flex min-w-52 flex-col items-center rounded-lg border border-[var(--accent)] bg-[var(--bg-card)] px-10 py-8 text-center shadow-2xl">
+            <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[var(--accent)] uppercase">
               {countdownTitle || 'Запуск'}
             </span>
 
@@ -1085,11 +1090,11 @@ export function ChessBoard({
               <span
                 key={`ring-${countdown}`}
                 aria-hidden="true"
-                className="animate-countdown-ring absolute inset-0 rounded-full border-2 border-[#26c2a3]/75"
+                className="animate-countdown-ring absolute inset-0 rounded-full border-2 border-[var(--accent)]/70"
               />
               <span
                 key={`num-${countdown}`}
-                className="animate-countdown-pop font-mono text-7xl font-extrabold leading-none text-white sm:text-8xl"
+                className="animate-countdown-pop font-mono text-7xl font-extrabold leading-none text-[var(--text-main)] sm:text-8xl"
               >
                 {countdown}
               </span>
@@ -1100,7 +1105,7 @@ export function ChessBoard({
                 <span
                   key={step}
                   className={`h-1.5 w-7 rounded-full transition-colors ${
-                    step >= countdown ? 'bg-[#26c2a3]' : 'bg-[#2c2c35]'
+                    step >= countdown ? 'bg-[var(--accent)]' : 'bg-[var(--border-main)]'
                   }`}
                 />
               ))}

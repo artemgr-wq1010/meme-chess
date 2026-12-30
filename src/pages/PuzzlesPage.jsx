@@ -3,13 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
-  ArrowRight,
   ArrowUpDown,
   Check,
   CheckCircle2,
   Crosshair,
   Lightbulb,
-  Puzzle,
   RotateCcw,
   Sparkles,
   Target,
@@ -67,7 +65,7 @@ import {
 } from '../components/index.js';
 
 const DIFFICULTY_FILTERS = [
-  { value: 'all', label: 'Все', color: '#26c2a3' },
+  { value: 'all', label: 'Все', color: null },
   {
     value: PUZZLE_DIFFICULTIES.EASY,
     label: PUZZLE_DIFFICULTY_META.easy.filterLabel,
@@ -89,15 +87,13 @@ function DifficultyBadge({ difficulty }) {
   const meta =
     PUZZLE_DIFFICULTY_META[difficulty] ?? PUZZLE_DIFFICULTY_META.easy;
   return (
-    <span
-      style={{
-        color: meta.color,
-        backgroundColor: meta.bg,
-        borderColor: meta.border,
-      }}
-      className="inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase"
-    >
-      {meta.label}
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded border border-[var(--border-main)] bg-[var(--bg-sidebar)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--text-main)]">
+      <span
+        aria-hidden="true"
+        style={{ backgroundColor: meta.color }}
+        className="h-1.5 w-1.5 rounded-full"
+      />
+      <span>{meta.label}</span>
     </span>
   );
 }
@@ -143,27 +139,23 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
   return (
     <section className="flex w-full flex-col gap-5 py-2 sm:py-3">
       {/* Header + Progress Bar */}
-      <div className="flex flex-col gap-4 border-b border-[#2c2c35] pb-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[var(--border-main)] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs font-semibold tracking-widest text-[#26c2a3] uppercase">
-            <Puzzle className="h-3.5 w-3.5" />
-            <span>Тактические головоломки</span>
-          </div>
-          <h1 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-main)] sm:text-3xl">
             Задачи
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#9ca3af]">
-            Находи нестандартные комбинации с мемными картами и ломай классические правила за 1–2 хода.
+          <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
+            Нестандартные тактические комбинации с картами способностей за 1–3 хода.
           </p>
         </div>
 
         {/* Compact progress widget */}
-        <div className="flex w-full flex-col gap-2 rounded-xl border border-[#2c2c35] bg-[#1e1e24] px-4 py-3 sm:w-auto sm:min-w-[260px]">
+        <div className="flex w-full flex-col gap-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] px-4 py-3 sm:w-auto sm:min-w-[260px]">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-display text-xs font-extrabold text-white">
+            <span className="font-display text-xs font-bold text-[var(--text-main)]">
               Решено {solvedCount} из {PUZZLES.length}
             </span>
-            <span className="font-mono text-[11px] font-bold text-[#26c2a3]">
+            <span className="font-mono text-[11px] font-bold text-[var(--accent)] tabular-nums">
               {progressPct}%
             </span>
           </div>
@@ -173,23 +165,23 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
             aria-valuemin={0}
             aria-valuemax={PUZZLES.length}
             aria-valuenow={solvedCount}
-            className="h-2 w-full overflow-hidden rounded-full bg-[#121215] ring-1 ring-[#2c2c35]"
+            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-sidebar)]"
           >
             <div
               style={{ width: `${progressPct}%` }}
-              className="h-full rounded-full bg-[#26c2a3] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
             />
           </div>
           {cleanSolvedCount > 0 && (
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#9ca3af]">
-              <Sparkles className="h-3 w-3 text-[#26c2a3]" />
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--text-secondary)]">
+              <Sparkles className="h-3 w-3 text-[var(--accent)]" />
               Без подсказок: {cleanSolvedCount}
             </span>
           )}
         </div>
       </div>
 
-      {/* Filters (horizontally scrollable 1-line row on narrow mobile) + Unsolved toggle */}
+      {/* Filters + Unsolved toggle */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div
           role="tablist"
@@ -210,31 +202,26 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setDifficultyFilter(filter.value)}
-                style={
-                  isSelected
-                    ? {
-                        backgroundColor: filter.color,
-                        borderColor: filter.color,
-                        color: filter.value === 'hard' ? '#ffffff' : '#091110',
-                      }
-                    : undefined
-                }
                 className={[
-                  'font-display inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-bold transition-all duration-150 sm:min-h-0 sm:gap-2 sm:px-3.5',
+                  'font-display inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-xs font-bold transition-colors sm:min-h-0 sm:gap-2 sm:px-3.5',
                   isSelected
-                    ? 'shadow-sm'
-                    : 'border-[#2c2c35] bg-[#1e1e24] text-[#b8beca] hover:border-[#3d3d4a] hover:text-white',
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]'
+                    : 'border-[var(--border-main)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-main)]',
                 ].join(' ')}
               >
-                {!isSelected && filter.value !== 'all' && (
+                {filter.color && (
                   <span
                     aria-hidden="true"
-                    style={{ backgroundColor: filter.color }}
+                    style={{
+                      backgroundColor: isSelected
+                        ? 'var(--accent-text)'
+                        : filter.color,
+                    }}
                     className="h-2 w-2 rounded-full"
                   />
                 )}
                 <span>{filter.label}</span>
-                <span className={isSelected ? 'opacity-80' : 'text-[#6b7280]'}>
+                <span className={isSelected ? 'text-[var(--accent-text)]/75' : 'text-[var(--text-muted)]'}>
                   {count}
                 </span>
               </button>
@@ -248,23 +235,25 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
           aria-checked={onlyUnsolved}
           onClick={() => setOnlyUnsolved((prev) => !prev)}
           className={[
-            'inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+            'inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-xs font-semibold transition-colors',
             onlyUnsolved
-              ? 'border-[#26c2a3] bg-[#26c2a3]/14 text-[#26c2a3]'
-              : 'border-[#2c2c35] bg-[#1e1e24] text-[#9ca3af] hover:border-[#3d3d4a] hover:text-white',
+              ? 'border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--text-main)]'
+              : 'border-[var(--border-main)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
           ].join(' ')}
         >
           <span
             aria-hidden="true"
             className={[
               'flex h-4 w-7 items-center rounded-full p-0.5 transition-colors',
-              onlyUnsolved ? 'bg-[#26c2a3]' : 'bg-[#2c2c35]',
+              onlyUnsolved ? 'bg-[var(--accent)]' : 'bg-[var(--bg-sidebar)]',
             ].join(' ')}
           >
             <span
               className={[
-                'h-3 w-3 rounded-full bg-white transition-transform',
-                onlyUnsolved ? 'translate-x-3' : 'translate-x-0',
+                'h-3 w-3 rounded-full transition-transform',
+                onlyUnsolved
+                  ? 'translate-x-3 bg-[#1c1a17]'
+                  : 'translate-x-0 bg-[#c2beb7]',
               ].join(' ')}
             />
           </span>
@@ -272,13 +261,13 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
         </button>
       </div>
 
-      {/* Puzzle Grid (4 cols wide, 2-3 medium, 1-2 mobile) */}
+      {/* Puzzle Grid */}
       {filteredPuzzles.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#2c2c35] bg-[#1e1e24] px-6 py-12 text-center">
-          <p className="font-display text-sm font-bold text-white">
+        <div className="rounded-lg border border-dashed border-[var(--border-main)] bg-[var(--bg-card)] px-6 py-12 text-center">
+          <p className="font-display text-sm font-bold text-[var(--text-main)]">
             Подходящих задач нет
           </p>
-          <p className="mt-1 text-xs text-[#9ca3af]">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Сбросьте фильтр или переключите тумблер, чтобы увидеть решённые задачи.
           </p>
         </div>
@@ -298,18 +287,9 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
                 key={puzzle.id}
                 type="button"
                 onClick={() => onSelectPuzzle(puzzle.id)}
-                style={{
-                  '--card-accent': isSolved ? '#22c55e' : diffMeta.color,
-                  '--card-accent-soft': isSolved
-                    ? 'rgba(34,197,94,0.45)'
-                    : diffMeta.border,
-                  '--card-glow': isSolved
-                    ? 'rgba(34,197,94,0.35)'
-                    : `${diffMeta.color}44`,
-                }}
-                className="tactical-card-ready group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[#2c2c35] bg-[#1e1e24] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]"
+                className="tactical-card-ready group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                {/* Top accent bar */}
+                {/* 3px top accent bar */}
                 <span
                   aria-hidden="true"
                   style={{
@@ -327,7 +307,7 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
                     interactiveHover
                   />
 
-                  <span className="font-mono absolute top-4.5 left-4.5 z-20 rounded-md border border-[#343440] bg-[#121215]/90 px-2 py-0.5 text-[11px] font-bold text-[#e5e7eb] shadow-md">
+                  <span className="font-mono absolute top-4.5 left-4.5 z-20 rounded border border-[var(--border-strong)] bg-[var(--bg-sidebar)]/95 px-2 py-0.5 text-[11px] font-bold text-[var(--text-main)]">
                     #{String(puzzle.number).padStart(2, '0')}
                   </span>
 
@@ -338,12 +318,12 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
                           ? 'Решено без подсказок'
                           : 'Решено с подсказкой'
                       }
-                      className="absolute top-4.5 right-4.5 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-[#121215] bg-[#22c55e] text-[#052e16] shadow-lg"
+                      className="absolute top-4.5 right-4.5 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-[#262421] bg-[#22c55e] text-[#052e16]"
                     >
                       {solvedClean ? (
                         <Sparkles className="h-3.5 w-3.5" strokeWidth={2.4} />
                       ) : (
-                        <Check className="h-4 w-4" strokeWidth={2.8} />
+                        <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
                       )}
                     </span>
                   )}
@@ -354,38 +334,36 @@ function PuzzleListView({ progress, onSelectPuzzle }) {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <DifficultyBadge difficulty={puzzle.difficulty} />
-                      <span className="truncate rounded bg-[#121215] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#26c2a3]">
+                      <span className="truncate font-mono text-[10px] font-medium text-[var(--text-secondary)]">
                         {puzzle.tag}
                       </span>
                     </div>
 
-                    <h2 className="font-display mt-2 truncate text-base font-extrabold tracking-tight text-white">
+                    <h2 className="font-display mt-2 truncate text-base font-bold tracking-tight text-[var(--text-main)]">
                       {puzzle.title}
                     </h2>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#a8afbd]">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {puzzle.goalText}
                     </p>
                   </div>
 
                   {/* Status footer */}
-                  <div className="flex items-center justify-between gap-2 border-t border-[#2c2c35]/80 pt-2.5 text-[11px]">
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--border-main)] pt-2.5 text-[11px]">
                     {solvedClean ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#22c55e]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#16a34a]">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#16a34a]" />
                         Решено · без подсказок
                       </span>
                     ) : isSolved ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#86efac]">
-                        <Check className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+                        <Check className="h-3.5 w-3.5 text-[#16a34a]" />
                         Решено с подсказкой
                       </span>
                     ) : (
-                      <span className="font-mono text-[#7c8392]">
+                      <span className="font-mono text-[var(--text-muted)]">
                         Ходов: {puzzle.steps.length}
                       </span>
                     )}
-
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#6b7280] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#26c2a3]" />
                   </div>
                 </div>
               </button>
@@ -493,7 +471,7 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
     () =>
       pendingAbility
         ? getCategoryTheme(pendingAbility.category).accent
-        : '#26c2a3',
+        : '#e09f24',
     [pendingAbility]
   );
 
@@ -869,22 +847,22 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
       <div className="mx-auto flex w-full flex-col items-center justify-between gap-2 lg:flex-row lg:items-stretch lg:justify-center lg:gap-4 xl:gap-5">
         {/* LEFT COLUMN: Large Square Board (height-constrained on mobile so goal, cards & controls fit) */}
         <div className="flex w-full flex-col gap-1.5 lg:w-[min(calc(100dvh-110px),calc(100cqi-384px))] lg:min-w-[380px] lg:shrink-0 lg:gap-2 xl:w-[min(calc(100dvh-110px),calc(100cqi-416px))]">
-          {/* Mobile top header strip (explicit exit to Puzzle List since global mobile nav is hidden) */}
+          {/* Mobile top header strip */}
           <div className="flex items-center justify-between gap-2 lg:hidden">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-3 py-1.5 text-xs font-semibold text-[#e5e7eb] active:scale-[0.98]"
+              className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] active:scale-[0.98]"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#26c2a3]" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>К списку</span>
             </button>
 
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="font-mono text-xs font-bold text-[#9ca3af]">
+              <span className="font-mono text-xs font-bold text-[var(--text-secondary)]">
                 #{String(puzzle.number).padStart(2, '0')}
               </span>
-              <span className="font-display truncate text-xs font-extrabold text-white">
+              <span className="font-display truncate text-xs font-bold text-[var(--text-main)]">
                 {puzzle.title}
               </span>
               <DifficultyBadge difficulty={puzzle.difficulty} />
@@ -892,42 +870,34 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
           </div>
 
           {/* Mobile compact Goal strip right above board */}
-          <div className="flex items-center gap-2 rounded-lg border border-[#2c2c35] bg-[#121215] px-2.5 py-1.5 lg:hidden">
-            <Target className="h-3.5 w-3.5 shrink-0 text-[#26c2a3]" />
-            <p className="truncate text-xs font-bold text-white">
+          <div className="flex items-center gap-2 rounded-md border border-[var(--border-main)] bg-[var(--bg-card)] px-2.5 py-1.5 lg:hidden">
+            <Target className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+            <p className="truncate text-xs font-semibold text-[var(--text-main)]">
               {puzzle.goalText}
             </p>
           </div>
 
-          {/* Targeting mode prompt banner (large Cancel button for mobile touch) */}
+          {/* Targeting mode prompt banner */}
           {pendingAbility && solverStatus === 'playing' && (
             <div
               role="status"
-              style={{
-                borderColor: targetingAccentColor,
-                backgroundColor: '#1e1e24',
-              }}
-              className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-lg border-2 px-3 py-1.5 shadow-lg"
+              className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-lg border border-[var(--accent)] bg-[var(--bg-elevated)] px-3 py-1.5"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <Crosshair
-                  style={{ color: targetingAccentColor }}
-                  className="h-4 w-4 shrink-0"
-                />
-                <p className="truncate text-xs font-semibold text-white">
-                  <span
-                    style={{ color: targetingAccentColor }}
-                    className="font-display font-extrabold"
-                  >
+                <Crosshair className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <p className="truncate text-xs font-medium text-[var(--text-main)]">
+                  <span className="font-display font-bold">
                     {pendingAbility.name}:
                   </span>{' '}
-                  Выберите фигуру врага
+                  {pendingAbility.id === 'interrogation'
+                    ? 'Выберите пешку врага'
+                    : 'Выберите фигуру врага'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPendingAbilityId(null)}
-                className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#3d3d4a] bg-[#121215] px-3 py-1.5 text-xs font-bold text-white"
+                className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-sidebar)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)]"
               >
                 <X className="h-3.5 w-3.5" />
                 <span>Отмена</span>
@@ -966,23 +936,23 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
           </div>
         </div>
 
-        {/* RIGHT PANEL (Desktop side panel + Mobile compact controls below board) */}
+        {/* RIGHT PANEL */}
         <aside className="flex w-full max-w-[540px] flex-col lg:max-h-[calc(100dvh-32px)] lg:w-[364px] lg:max-w-none lg:shrink-0 xl:w-[396px]">
-          <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[#2c2c35] bg-[#1e1e24] shadow-2xl shadow-black/45">
-            {/* Desktop Header (hidden on mobile where top strip handles it) */}
-            <div className="hidden shrink-0 flex-col gap-2.5 border-b border-[#2c2c35] bg-[#1a1a20] px-4 py-3.5 lg:flex">
+          <div className="flex h-full flex-col overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)]">
+            {/* Desktop Header */}
+            <div className="hidden shrink-0 flex-col gap-2.5 border-b border-[var(--border-main)] bg-[var(--bg-sidebar)] px-4 py-3.5 lg:flex">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={onBack}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#2c2c35] bg-[#121215] px-2.5 py-1.5 text-xs font-semibold text-[#b8beca] transition-colors hover:border-[#26c2a3] hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
                   <span>К списку</span>
                 </button>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-bold text-[#9ca3af]">
+                  <span className="font-mono text-xs font-bold text-[var(--text-secondary)]">
                     #{String(puzzle.number).padStart(2, '0')}
                   </span>
                   <DifficultyBadge difficulty={puzzle.difficulty} />
@@ -990,10 +960,10 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
               </div>
 
               <div>
-                <h1 className="font-display text-lg font-extrabold tracking-tight text-white">
+                <h1 className="font-display text-lg font-extrabold tracking-tight text-[var(--text-main)]">
                   {puzzle.title}
                 </h1>
-                <span className="mt-1 inline-block rounded bg-[#26c2a3]/14 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#26c2a3]">
+                <span className="mt-1 inline-block font-mono text-[11px] text-[var(--accent)]">
                   {puzzle.tag}
                 </span>
               </div>
@@ -1001,27 +971,31 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
 
             {/* Goal + Feedback + Hint */}
             <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-3 lg:gap-3 lg:p-4">
-              {/* Goal card (desktop; mobile shows compact strip above board) */}
-              <div className="hidden rounded-xl border border-[#2c2c35] bg-[#121215] p-3.5 lg:block">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-[#26c2a3] uppercase">
+              {/* Goal card (desktop) */}
+              <div className="hidden rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] p-3.5 lg:block">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
                   <Target className="h-3.5 w-3.5" />
                   <span>Цель</span>
                 </div>
-                <p className="font-display mt-1 text-sm font-bold leading-snug text-white">
+                <p className="font-display mt-1 text-sm font-bold leading-snug text-[var(--text-main)]">
                   {puzzle.goalText}
                 </p>
               </div>
 
               {/* Dynamic Status / Feedback Banner */}
               {solverStatus === 'solved' ? (
-                <div className="flex flex-col gap-3 rounded-xl border border-[#26c2a3] bg-[#26c2a3]/12 p-3.5">
-                  <div className="flex items-center gap-2 text-[#26c2a3]">
-                    <CheckCircle2 className="h-5 w-5 shrink-0" />
-                    <span className="font-display text-base font-extrabold text-white">
-                      Задача решена!
+                <div className="relative flex flex-col gap-3 overflow-hidden rounded-md bg-[var(--bg-card-hover)] p-3.5 pl-4">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 w-[3px] bg-[#22c55e]"
+                  />
+                  <div className="flex items-center gap-2 text-[#22c55e]">
+                    <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
+                    <span className="font-display text-base font-bold text-[var(--text-main)]">
+                      Задача решена
                     </span>
                   </div>
-                  <p className="text-xs leading-relaxed text-[#d1d5db]">
+                  <p className="text-xs leading-relaxed text-[var(--text-main)]/90">
                     {puzzle.explanation}
                   </p>
                   <Button
@@ -1031,51 +1005,62 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
                     className="w-full"
                   >
                     <span>{hasNext ? 'Следующая задача' : 'К списку задач'}</span>
-                    <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>
               ) : solverStatus === 'wrong' ? (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border border-[#ef4444]/65 bg-[#ef4444]/12 p-3.5"
+                  className="relative flex items-start gap-2.5 overflow-hidden rounded-md bg-[var(--bg-card-hover)] p-3.5 pl-4"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ef4444]" />
-                  <p className="text-xs font-semibold leading-relaxed text-[#fecaca]">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 w-[3px] bg-[#d9534f]"
+                  />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-cost-missing)]" />
+                  <p className="text-xs font-medium leading-relaxed text-[var(--text-main)]">
                     {feedbackMessage || 'Не то — попробуй ещё раз'}
                   </p>
                 </div>
               ) : solverStatus === 'replying' ? (
-                <div className="flex items-center gap-2 rounded-xl border border-[#5c9ce6]/60 bg-[#5c9ce6]/12 p-3 text-xs font-semibold text-[#bfdbfe]">
-                  <Sparkles className="h-4 w-4 shrink-0 text-[#5c9ce6]" />
+                <div className="relative flex items-center gap-2 overflow-hidden rounded-md bg-[var(--bg-card-hover)] p-3 pl-4 text-xs font-medium text-[var(--text-main)]">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 w-[3px] bg-[#4a90d9]"
+                  />
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#4a90d9]" />
                   <span>{feedbackMessage}</span>
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#2c2c35] bg-[#16161b] px-3.5 py-2.5">
-                  <span className="font-display text-xs font-bold text-[#e5e7eb]">
+                <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] px-3.5 py-2.5">
+                  <span className="font-display text-xs font-bold text-[var(--text-main)]">
                     Ваш ход (Белые)
                   </span>
-                  <span className="font-mono text-[11px] text-[#7c8392]">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
                     Шаг {Math.min(stepIndex + 1, puzzle.steps.length)} из{' '}
                     {puzzle.steps.length}
                   </span>
                 </div>
               )}
 
-              {/* Hint banner (Level 1+ reveals text; Level 2 also glows card/square) */}
+              {/* Hint banner */}
               {hintLevel >= 1 && solverStatus !== 'solved' && (
-                <div className="rounded-xl border border-[#f59e0b]/50 bg-[#f59e0b]/10 p-3">
+                <div className="relative overflow-hidden rounded-md bg-[var(--bg-card-hover)] p-3 pl-4">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 w-[3px] bg-[var(--accent)]"
+                  />
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-[#f59e0b] uppercase">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Подсказка {hintLevel === 2 ? '· цель подсвечена' : ''}
                     </span>
                     {hintLevel === 1 && puzzle.hintTarget && (
-                      <span className="font-mono text-[10px] text-[#d1d5db]">
+                      <span className="font-mono text-[10px] text-[var(--text-secondary)]">
                         Нажмите ещё раз для подсветки
                       </span>
                     )}
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#fde68a]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-main)]">
                     {puzzle.hint}
                   </p>
                 </div>
@@ -1084,7 +1069,7 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
 
             {/* Available cards for this puzzle + Energy bar */}
             {puzzleAbilities.length > 0 ? (
-              <div className="border-t border-[#2c2c35]">
+              <div className="border-t border-[var(--border-main)]">
                 <div className="p-2.5 lg:hidden">
                   <AbilityPanel
                     gameState={gameState}
@@ -1109,17 +1094,17 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
                 </div>
               </div>
             ) : (
-              <div className="border-t border-[#2c2c35] px-4 py-2.5 text-center font-mono text-[11px] text-[#7c8392] lg:py-3">
+              <div className="border-t border-[var(--border-main)] px-4 py-2.5 text-center font-mono text-[11px] text-[var(--text-secondary)] lg:py-3">
                 В этой задаче карты не требуются — играйте фигурами
               </div>
             )}
 
-            {/* Bottom Controls: Подсказка, Сбросить, Поворот, Звук (min 44px touch targets + safe-area) */}
+            {/* Bottom Controls */}
             <div
               style={{
                 paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))',
               }}
-              className="shrink-0 border-t border-[#2c2c35] bg-[#121215] px-3 pt-2.5 lg:p-3"
+              className="shrink-0 border-t border-[var(--border-main)] bg-[var(--bg-sidebar)] px-3 pt-2.5 lg:p-3"
             >
               <div className="grid grid-cols-4 gap-1.5">
                 <button
@@ -1132,10 +1117,10 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
                       : 'Подсветить нужную карту или клетку'
                   }
                   className={[
-                    'flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[10px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-40 lg:min-h-0',
+                    'flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1.5 py-2 text-[10px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-40 lg:min-h-0',
                     hintLevel > 0
-                      ? 'border-[#f59e0b]/70 bg-[#f59e0b]/14 text-[#fbbf24]'
-                      : 'border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] hover:border-[#f59e0b] hover:text-[#fbbf24]',
+                      ? 'border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--accent)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]',
                   ].join(' ')}
                 >
                   <Lightbulb className="h-4 w-4" />
@@ -1148,9 +1133,9 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
                   type="button"
                   onClick={resetPuzzle}
                   title="Сбросить задачу к началу"
-                  className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1.5 py-2 text-[10px] font-semibold text-[#d1d5db] transition-colors hover:border-[#26c2a3] hover:text-white lg:min-h-0"
+                  className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-2 text-[10px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] lg:min-h-0"
                 >
-                  <RotateCcw className="h-4 w-4 text-[#26c2a3]" />
+                  <RotateCcw className="h-4 w-4 text-[var(--accent)]" />
                   <span className="leading-none">Сбросить</span>
                 </button>
 
@@ -1160,10 +1145,10 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
                   aria-pressed={isFlipped}
                   title="Перевернуть доску (F)"
                   className={[
-                    'flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[10px] font-semibold transition-colors lg:min-h-0',
+                    'flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1.5 py-2 text-[10px] font-semibold transition-colors lg:min-h-0',
                     isFlipped
-                      ? 'border-[#26c2a3] bg-[#26c2a3]/15 text-[#26c2a3]'
-                      : 'border-[#2c2c35] bg-[#1e1e24] text-[#d1d5db] hover:border-[#3d3d4a] hover:text-white',
+                      ? 'border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--accent)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]',
                   ].join(' ')}
                 >
                   <ArrowUpDown className="h-4 w-4" />
@@ -1175,12 +1160,12 @@ function PuzzleSolverView({ puzzle, onBack, onSolved, onNextPuzzle, hasNext }) {
                   onClick={() => toggleSound()}
                   aria-pressed={soundOn}
                   title={soundOn ? 'Выключить звук' : 'Включить звук'}
-                  className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-[#2c2c35] bg-[#1e1e24] px-1.5 py-2 text-[10px] font-semibold text-[#d1d5db] transition-colors hover:border-[#3d3d4a] hover:text-white lg:min-h-0"
+                  className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-2 text-[10px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)] lg:min-h-0"
                 >
                   {soundOn ? (
-                    <Volume2 className="h-4 w-4 text-[#26c2a3]" />
+                    <Volume2 className="h-4 w-4 text-[var(--accent)]" />
                   ) : (
-                    <VolumeX className="h-4 w-4 text-[#6b7280]" />
+                    <VolumeX className="h-4 w-4 text-[var(--text-muted)]" />
                   )}
                   <span className="leading-none">Звук</span>
                 </button>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Bot,
   Check,
   Clock,
   Flame,
+  Globe,
   Infinity as InfinityIcon,
   Layers,
   LayoutGrid,
@@ -88,6 +90,7 @@ export function MatchSetupModal({
   onStart,
   onCancel,
 }) {
+  const navigate = useNavigate();
   const [selectedOpponentMode, setSelectedOpponentMode] = useState(
     OPPONENT_MODE_CONFIGS[initialOpponentMode]
       ? initialOpponentMode
@@ -132,9 +135,6 @@ export function MatchSetupModal({
   ).filter(Boolean);
   const modes = MODE_ORDER.map((id) => GAME_MODE_CONFIGS[id]).filter(Boolean);
 
-  const activeOpponentConfig =
-    OPPONENT_MODE_CONFIGS[selectedOpponentMode] ??
-    OPPONENT_MODE_CONFIGS[OPPONENT_MODES.BOT];
   const activeBotProfile = getBotProfileById(selectedBotId);
   const activeModeConfig =
     GAME_MODE_CONFIGS[selectedMode] ?? GAME_MODE_CONFIGS[GAME_MODES.TACTICS];
@@ -187,49 +187,44 @@ export function MatchSetupModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-setup-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0d10]/85 p-0 backdrop-blur-sm sm:p-4 md:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-0 backdrop-blur-xs sm:p-4 md:p-6"
     >
-      <div className="flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden rounded-none border-[#343440] bg-[#16161a] shadow-2xl shadow-black/75 sm:h-auto sm:max-h-[94dvh] sm:rounded-2xl sm:border">
+      <div className="flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden rounded-none border-[var(--border-main)] bg-[var(--bg-main)] shadow-2xl shadow-black/60 sm:h-auto sm:max-h-[94dvh] sm:rounded-lg sm:border">
         {/* Header */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#2c2c35] bg-[#1e1e24] px-4 py-3 sm:px-6 sm:py-4">
-          <div className="min-w-0">
-            <span className="font-mono text-[10px] font-semibold tracking-widest text-[#26c2a3] uppercase sm:text-[11px]">
-              Настройка партии
-            </span>
-            <h2
-              id="match-setup-title"
-              className="font-display mt-0.5 truncate text-base font-extrabold tracking-tight text-white sm:text-xl"
-            >
-              Соперник, режим и колода
-            </h2>
-          </div>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-main)] bg-[var(--bg-card)] px-4 py-3.5 sm:px-6 sm:py-4">
+          <h2
+            id="match-setup-title"
+            className="font-display truncate text-lg font-extrabold tracking-tight text-[var(--text-main)] sm:text-xl"
+          >
+            Настройка партии
+          </h2>
 
           {canCancel && onCancel && (
             <button
               type="button"
               onClick={onCancel}
               aria-label="Закрыть настройку"
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#2c2c35] bg-[#121215] text-[#9ca3af] transition-colors hover:border-[#3d3d4a] hover:text-white sm:h-8 sm:w-8"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-main)] sm:h-8 sm:w-8"
             >
-              <X className="h-4.5 w-4.5 sm:h-4 sm:w-4" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-3.5 py-4 sm:gap-5 sm:px-6 sm:py-5">
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5">
           {/* Row: Opponent + Energy Mode side by side on wide screens */}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.35fr_1fr]">
             {/* 1. Opponent format */}
             <section aria-labelledby="setup-opponent-heading" className="flex flex-col gap-2.5">
               <h3
                 id="setup-opponent-heading"
-                className="font-mono text-xs font-semibold tracking-wider text-[#9ca3af] uppercase"
+                className="font-display text-xs font-bold tracking-wide text-[var(--text-secondary)]"
               >
                 1. Соперник
               </h3>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {opponentModes.map((opponentConfig) => {
                   const isSelected = selectedOpponentMode === opponentConfig.id;
                   const Icon = opponentConfig.id === OPPONENT_MODES.BOT ? Bot : Users;
@@ -241,39 +236,60 @@ export function MatchSetupModal({
                       aria-pressed={isSelected}
                       onClick={() => setSelectedOpponentMode(opponentConfig.id)}
                       className={[
-                        'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
+                        'flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                         isSelected
-                          ? 'border-[#26c2a3] bg-[#26c2a3]/12 shadow-sm shadow-[#26c2a3]/15'
-                          : 'border-[#2c2c35] bg-[#1e1e24] hover:border-[#3d3d4a] hover:bg-[#24242d]',
+                          ? 'border-[var(--accent)] bg-[var(--bg-elevated)]'
+                          : 'border-[var(--border-main)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-card-hover)]',
                       ].join(' ')}
                     >
-                      <span
-                        className={[
-                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
-                          isSelected
-                            ? 'bg-[#26c2a3] text-[#071b17]'
-                            : 'bg-[#121215] text-[#b4bac6]',
-                        ].join(' ')}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
+                      <Icon
+                        className={`mt-0.5 h-5 w-5 shrink-0 ${
+                          isSelected ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+                        }`}
+                        strokeWidth={1.9}
+                      />
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-display text-sm font-bold text-white">
+                          <span className="font-display text-sm font-bold text-[var(--text-main)]">
                             {opponentConfig.name}
                           </span>
                           {isSelected && (
-                            <Check className="h-4 w-4 shrink-0 text-[#26c2a3]" strokeWidth={2.6} />
+                            <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={2.5} />
                           )}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[#a8afbd]">
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                           {opponentConfig.description}
                         </p>
                       </div>
                     </button>
                   );
                 })}
+
+                {/* 3rd option: Online Lobby */}
+                <button
+                  type="button"
+                  onClick={() => navigate('/online')}
+                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] p-3.5 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <Globe
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]"
+                    strokeWidth={1.9}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-bold text-[var(--text-main)]">
+                        Онлайн
+                      </span>
+                      <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent)]">
+                        PvP
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      Поиск соперника на рейтинг или приватная комната по коду.
+                    </p>
+                  </div>
+                </button>
               </div>
             </section>
 
@@ -281,7 +297,7 @@ export function MatchSetupModal({
             <section aria-labelledby="setup-mode-heading" className="flex flex-col gap-2.5">
               <h3
                 id="setup-mode-heading"
-                className="font-mono text-xs font-semibold tracking-wider text-[#9ca3af] uppercase"
+                className="font-display text-xs font-bold tracking-wide text-[var(--text-secondary)]"
               >
                 2. Режим энергии
               </h3>
@@ -299,33 +315,29 @@ export function MatchSetupModal({
                       aria-pressed={isSelected}
                       onClick={() => setSelectedMode(modeConfig.id)}
                       className={[
-                        'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
+                        'flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                         isSelected
-                          ? 'border-[#26c2a3] bg-[#26c2a3]/12 shadow-sm shadow-[#26c2a3]/15'
-                          : 'border-[#2c2c35] bg-[#1e1e24] hover:border-[#3d3d4a] hover:bg-[#24242d]',
+                          ? 'border-[var(--accent)] bg-[var(--bg-elevated)]'
+                          : 'border-[var(--border-main)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-card-hover)]',
                       ].join(' ')}
                     >
-                      <span
-                        className={[
-                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
-                          isSelected
-                            ? 'bg-[#26c2a3] text-[#071b17]'
-                            : 'bg-[#121215] text-[#b4bac6]',
-                        ].join(' ')}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
+                      <Icon
+                        className={`mt-0.5 h-5 w-5 shrink-0 ${
+                          isSelected ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+                        }`}
+                        strokeWidth={1.9}
+                      />
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-display text-sm font-bold text-white">
+                          <span className="font-display text-sm font-bold text-[var(--text-main)]">
                             {modeConfig.name}
                           </span>
                           {isSelected && (
-                            <Check className="h-4 w-4 shrink-0 text-[#26c2a3]" strokeWidth={2.6} />
+                            <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={2.5} />
                           )}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[#a8afbd]">
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                           {modeConfig.description}
                         </p>
                       </div>
@@ -342,11 +354,11 @@ export function MatchSetupModal({
               <div className="flex items-center justify-between gap-2">
                 <h3
                   id="setup-bot-heading"
-                  className="font-mono text-xs font-semibold tracking-wider text-[#9ca3af] uppercase"
+                  className="font-display text-xs font-bold tracking-wide text-[var(--text-secondary)]"
                 >
-                  Выберите соперника-бота
+                  Профиль бота
                 </h3>
-                <span className="font-mono text-[11px] text-[#7c8392]">
+                <span className="text-xs text-[var(--text-muted)]">
                   Каждый бот играет своей колодой и стилем
                 </span>
               </div>
@@ -362,63 +374,37 @@ export function MatchSetupModal({
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => handleSelectBot(bot.id)}
-                      style={{
-                        backgroundImage: isSelected
-                          ? `linear-gradient(180deg, ${bot.accent}24 0%, rgba(30,30,36,0) 70%)`
-                          : `linear-gradient(180deg, ${bot.accent}10 0%, rgba(30,30,36,0) 58%)`,
-                        borderColor: isSelected ? bot.accent : undefined,
-                        boxShadow: isSelected
-                          ? `0 8px 22px -8px ${bot.accent}66`
-                          : undefined,
-                      }}
                       className={[
-                        'relative flex cursor-pointer flex-col justify-between gap-2 overflow-hidden rounded-xl border p-3.5 pt-4 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
+                        'relative flex cursor-pointer flex-col justify-between gap-2 overflow-hidden rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                         isSelected
-                          ? 'bg-[#22222c]'
-                          : 'border-[#2c2c35] bg-[#1e1e24] hover:border-[#3d3d4a] hover:bg-[#23232c]',
+                          ? 'border-[var(--accent)] bg-[var(--bg-elevated)]'
+                          : 'border-[var(--border-main)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-card-hover)]',
                       ].join(' ')}
                     >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          backgroundColor: bot.accent,
-                          opacity: isSelected ? 1 : 0.65,
-                        }}
-                        className="absolute inset-x-0 top-0 h-[3px]"
-                      />
-
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            style={{
-                              backgroundColor: isSelected
-                                ? bot.accent
-                                : `${bot.accent}22`,
-                              color: isSelected ? '#091110' : bot.accent,
-                            }}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                          >
-                            <BotIcon className="h-4.5 w-4.5" strokeWidth={2.2} />
-                          </span>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <BotIcon
+                            className={`h-4.5 w-4.5 shrink-0 ${
+                              isSelected ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+                            }`}
+                            strokeWidth={2}
+                          />
                           <div className="min-w-0">
-                            <span className="font-display block truncate text-sm font-extrabold text-white">
+                            <span className="font-display block truncate text-sm font-bold text-[var(--text-main)]">
                               {bot.name}
                             </span>
-                            <span
-                              style={{ color: bot.accent }}
-                              className="block truncate font-mono text-[10px] font-semibold uppercase"
-                            >
+                            <span className="block truncate font-mono text-[10px] text-[var(--text-muted)]">
                               {bot.role}
                             </span>
                           </div>
                         </div>
 
-                        <span className="font-display shrink-0 rounded-md border border-[#343442] bg-[#121215] px-2 py-0.5 text-xs font-extrabold text-white">
+                        <span className="font-mono shrink-0 rounded border border-[var(--border-strong)] bg-[var(--bg-sidebar)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-main)]">
                           {bot.rating}
                         </span>
                       </div>
 
-                      <p className="line-clamp-2 text-xs leading-snug text-[#b4bac6]">
+                      <p className="line-clamp-2 text-xs leading-snug text-[var(--text-secondary)]">
                         {bot.description}
                       </p>
                     </button>
@@ -428,16 +414,16 @@ export function MatchSetupModal({
             </section>
           )}
 
-          {/* 3. Time Control Picker (applies to both Bot and Pass & Play) */}
+          {/* 3. Time Control Picker */}
           <section aria-labelledby="setup-time-heading" className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3
                 id="setup-time-heading"
-                className="font-mono text-xs font-semibold tracking-wider text-[#9ca3af] uppercase"
+                className="font-display text-xs font-bold tracking-wide text-[var(--text-secondary)]"
               >
                 3. Контроль времени
               </h3>
-              <span className="font-mono text-[11px] text-[#7c8392]">
+              <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
                 Часы запускаются после первого хода белых
               </span>
             </div>
@@ -461,37 +447,29 @@ export function MatchSetupModal({
                     aria-pressed={isSelected}
                     onClick={() => handleSelectTimeControl(tc.id)}
                     className={[
-                      'flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
+                      'flex cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                       isSelected
-                        ? 'border-[#26c2a3] bg-[#26c2a3]/12 shadow-sm shadow-[#26c2a3]/15'
-                        : 'border-[#2c2c35] bg-[#1e1e24] hover:border-[#3d3d4a] hover:bg-[#24242d]',
+                        ? 'border-[var(--accent)] bg-[var(--bg-elevated)]'
+                        : 'border-[var(--border-main)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-card-hover)]',
                     ].join(' ')}
                   >
-                    <span
-                      className={[
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                        isSelected
-                          ? 'bg-[#26c2a3] text-[#071b17]'
-                          : 'bg-[#121215] text-[#b4bac6]',
-                      ].join(' ')}
-                    >
-                      <TimeIcon className="h-4 w-4" strokeWidth={2.2} />
-                    </span>
+                    <TimeIcon
+                      className={`h-4 w-4 shrink-0 ${
+                        isSelected ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+                      }`}
+                      strokeWidth={2}
+                    />
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-display truncate text-sm font-extrabold text-white">
+                        <span className="font-display truncate text-sm font-bold text-[var(--text-main)]">
                           {tc.label}
                         </span>
-                        <span
-                          className={`shrink-0 font-mono text-[10px] font-semibold uppercase ${
-                            isSelected ? 'text-[#26c2a3]' : 'text-[#7c8392]'
-                          }`}
-                        >
+                        <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
                           {tc.category}
                         </span>
                       </div>
-                      <span className="mt-0.5 block truncate font-mono text-[11px] text-[#9ca3af]">
+                      <span className="mt-0.5 block truncate font-mono text-[11px] text-[var(--text-secondary)]">
                         {tc.description}
                       </span>
                     </div>
@@ -507,16 +485,16 @@ export function MatchSetupModal({
               <div className="flex flex-wrap items-center gap-2.5">
                 <h3
                   id="setup-deck-heading"
-                  className="font-mono text-xs font-semibold tracking-wider text-[#9ca3af] uppercase"
+                  className="font-display text-xs font-bold tracking-wide text-[var(--text-secondary)]"
                 >
                   4. Колода
                 </h3>
 
-                {/* 2-tab switcher: Custom Deck vs Draft */}
+                {/* 2-tab switcher */}
                 <div
                   role="tablist"
                   aria-label="Способ сборки колоды"
-                  className="inline-flex rounded-lg border border-[#2c2c35] bg-[#121215] p-0.5"
+                  className="inline-flex rounded-md border border-[var(--border-main)] bg-[var(--bg-sidebar)] p-0.5"
                 >
                   <button
                     type="button"
@@ -524,10 +502,10 @@ export function MatchSetupModal({
                     aria-selected={!isDraftMode}
                     onClick={() => setSelectedDeckMode(DECK_MODES.CUSTOM)}
                     className={[
-                      'font-display inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition-colors',
+                      'font-display inline-flex cursor-pointer items-center gap-1.5 rounded px-3 py-1 text-xs font-bold transition-colors',
                       !isDraftMode
-                        ? 'bg-[#26c2a3] text-[#071b17] shadow-sm'
-                        : 'text-[#9ca3af] hover:text-white',
+                        ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
                     ].join(' ')}
                   >
                     <LayoutGrid className="h-3.5 w-3.5" />
@@ -539,10 +517,10 @@ export function MatchSetupModal({
                     aria-selected={isDraftMode}
                     onClick={() => setSelectedDeckMode(DECK_MODES.DRAFT)}
                     className={[
-                      'font-display inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition-colors',
+                      'font-display inline-flex cursor-pointer items-center gap-1.5 rounded px-3 py-1 text-xs font-bold transition-colors',
                       isDraftMode
-                        ? 'bg-[#26c2a3] text-[#071b17] shadow-sm'
-                        : 'text-[#9ca3af] hover:text-white',
+                        ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
                     ].join(' ')}
                   >
                     <Layers className="h-3.5 w-3.5" />
@@ -553,10 +531,10 @@ export function MatchSetupModal({
                 {!isDraftMode && (
                   <span
                     className={[
-                      'font-display rounded-md px-2 py-0.5 text-xs font-extrabold',
+                      'font-mono rounded px-2 py-0.5 text-xs font-bold',
                       canStart
-                        ? 'bg-[#26c2a3] text-[#071b17]'
-                        : 'bg-[#1e1e24] text-[#9ca3af]',
+                        ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+                        : 'border border-[var(--border-main)] bg-[var(--bg-card)] text-[var(--text-secondary)]',
                     ].join(' ')}
                   >
                     {selectedDeck.length} / {requiredCount}
@@ -568,24 +546,22 @@ export function MatchSetupModal({
                 <button
                   type="button"
                   onClick={handleRandomDeck}
-                  className="font-display inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#343440] bg-[#1e1e24] px-3 text-xs font-bold text-[#f3f4f6] transition-colors hover:border-[#26c2a3] hover:text-[#26c2a3]"
+                  className="font-display inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated-hover)]"
                 >
-                  <Shuffle className="h-3.5 w-3.5" />
+                  <Shuffle className="h-3.5 w-3.5 text-[var(--accent)]" />
                   Случайные 4
                 </button>
               )}
             </div>
 
             {isDraftMode ? (
-              <div className="flex items-start gap-3.5 rounded-xl border border-[#26c2a3]/45 bg-[#1e1e24] p-4 shadow-sm shadow-[#26c2a3]/10">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#26c2a3]/15 text-[#26c2a3]">
-                  <Layers className="h-5 w-5" strokeWidth={2.2} />
-                </span>
+              <div className="flex items-start gap-3 rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)] p-4">
+                <Layers className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" strokeWidth={1.9} />
                 <div className="min-w-0">
-                  <p className="font-display text-sm font-extrabold text-white">
+                  <p className="font-display text-sm font-bold text-[var(--text-main)]">
                     Драфт из 4 раундов
                   </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#b4bac6]">
+                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                     4 раунда выбора: из двух случайных карт одну забираете себе, вторую отдаёте сопернику.{' '}
                     {selectedOpponentMode === OPPONENT_MODES.BOT
                       ? 'Бот сыграет именно теми 4 картами, которые вы ему отдадите.'
@@ -595,130 +571,113 @@ export function MatchSetupModal({
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-4">
-              {ABILITIES.map((ability) => {
-                const selectionIndex = selectedDeck.indexOf(ability.id);
-                const isSelected = selectionIndex !== -1;
-                const isLocked = !isSelected && isDeckFull;
-                const Icon = getAbilityIcon(ability);
-                const cat = getCategoryTheme(ability.category);
-                const targetingLabel =
-                  ABILITY_TARGETING_LABELS[ability.targeting] ?? ability.targeting;
-                const limitLabel = ability.maxUsesPerMatch
-                  ? `${ability.maxUsesPerMatch} / матч`
-                  : 'Без лимита';
+                {ABILITIES.map((ability) => {
+                  const selectionIndex = selectedDeck.indexOf(ability.id);
+                  const isSelected = selectionIndex !== -1;
+                  const isLocked = !isSelected && isDeckFull;
+                  const Icon = getAbilityIcon(ability);
+                  const cat = getCategoryTheme(ability.category);
+                  const targetingLabel =
+                    ABILITY_TARGETING_LABELS[ability.targeting] ?? ability.targeting;
+                  const limitLabel = ability.maxUsesPerMatch
+                    ? `${ability.maxUsesPerMatch} / матч`
+                    : 'Без лимита';
 
-                return (
-                  <button
-                    key={ability.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    disabled={isLocked}
-                    onClick={() => handleToggleCard(ability.id)}
-                    style={{
-                      backgroundImage: isSelected ? cat.gradientReady : cat.gradientMuted,
-                      borderColor: isSelected ? cat.accent : undefined,
-                      boxShadow: isSelected ? `0 8px 22px -6px ${cat.glow}` : undefined,
-                      '--card-accent': cat.accent,
-                      '--card-accent-soft': cat.accentSoft,
-                      '--card-glow': cat.glow,
-                    }}
-                    className={[
-                      'group relative flex flex-col justify-between overflow-hidden rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
-                      isSelected
-                        ? 'cursor-pointer bg-[#22222b]'
-                        : isLocked
-                          ? 'cursor-not-allowed border-[#2c2c35] bg-[#191920]'
-                          : 'tactical-card-ready cursor-pointer border-[#32323d] bg-[#1e1e24]',
-                    ].join(' ')}
-                  >
-                    {/* Top category strip */}
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        backgroundColor: cat.accent,
-                        opacity: isSelected ? 1 : isLocked ? 0.5 : 0.85,
-                      }}
-                      className="absolute inset-x-0 top-0 z-20 h-[3px]"
-                    />
-
-                    {/* Mini board preview */}
-                    <div className="relative p-2 pb-0">
-                      <CardPreviewBoard
-                        ability={ability}
-                        fadeBottom
-                        interactiveHover={!isLocked}
+                  return (
+                    <button
+                      key={ability.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      disabled={isLocked}
+                      onClick={() => handleToggleCard(ability.id)}
+                      style={{ backgroundImage: isLocked ? undefined : cat.tint }}
+                      className={[
+                        'group relative flex flex-col justify-between overflow-hidden rounded-lg border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+                        isSelected
+                          ? 'ui-accent-glow-sm cursor-pointer border-[var(--accent)] bg-[var(--bg-elevated)]'
+                          : isLocked
+                            ? 'cursor-not-allowed border-[var(--border-main)] bg-[var(--bg-card-disabled)]'
+                            : 'tactical-card-ready cursor-pointer border-[var(--border-main)] bg-[var(--bg-card)]',
+                      ].join(' ')}
+                    >
+                      {/* 3px top category strip */}
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          backgroundColor: cat.accent,
+                          opacity: isSelected ? 1 : isLocked ? 0.45 : 0.9,
+                        }}
+                        className="ui-card-topbar absolute inset-x-0 top-0 z-20 h-[3px]"
                       />
 
-                      {isSelected && (
-                        <span
-                          style={{ backgroundColor: cat.badgeBg, color: cat.badgeText }}
-                          className="font-display absolute top-3.5 left-3.5 z-20 rounded-md px-1.5 py-0.5 text-[11px] font-extrabold shadow-md"
-                        >
-                          #{selectionIndex + 1}
-                        </span>
-                      )}
+                      {/* Mini board preview */}
+                      <div className="relative p-2 pb-0">
+                        <CardPreviewBoard
+                          ability={ability}
+                          fadeBottom
+                          interactiveHover={!isLocked}
+                        />
 
-                      <span
-                        style={
-                          isSelected || !isLocked
-                            ? { backgroundColor: cat.badgeBg, color: cat.badgeText }
-                            : undefined
-                        }
-                        className={[
-                          'font-display absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-0.5 rounded-md px-2 py-0.5 text-xs font-extrabold shadow-md',
-                          isLocked
-                            ? 'border border-[#383846] bg-[#24242d] text-[#d1d5db]'
-                            : '',
-                        ].join(' ')}
-                      >
-                        <Zap className="h-3 w-3" />
-                        {ability.cost}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between gap-2 p-3 pt-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span
-                            style={{
-                              backgroundColor: isSelected ? cat.badgeBg : cat.iconBg,
-                              color: isSelected ? cat.badgeText : cat.accent,
-                            }}
-                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
-                          >
-                            <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
+                        {isSelected && (
+                          <span className="font-display absolute top-3.5 left-3.5 z-20 rounded bg-[var(--accent)] px-1.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)] shadow">
+                            #{selectionIndex + 1}
                           </span>
-                          <div className="min-w-0">
-                            <span
-                              style={{ color: cat.accent }}
-                              className="block font-mono text-[9px] font-bold leading-none tracking-wider uppercase"
-                            >
-                              {cat.label}
-                            </span>
-                            <span className="font-display mt-0.5 block truncate text-[13px] font-extrabold text-white">
-                              {ability.name}
-                            </span>
-                          </div>
-                        </div>
+                        )}
 
-                        <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-[#b8beca]">
-                          {ability.description}
-                        </p>
+                        <span
+                          className={[
+                            'font-display absolute top-3.5 right-3.5 z-20 inline-flex items-center justify-center rounded border px-2 py-0.5 text-xs font-extrabold tabular-nums shadow',
+                            isSelected
+                              ? 'border-[var(--accent)]/70 bg-[var(--bg-sidebar)] text-[var(--accent)]'
+                              : 'border-[var(--border-strong)] bg-[var(--bg-sidebar)] text-[var(--text-main)]',
+                          ].join(' ')}
+                        >
+                          {ability.cost}
+                        </span>
                       </div>
 
-                      <span className="font-mono text-[10px] text-[#7c8392]">
-                        {targetingLabel} · {limitLabel}
-                        {ability.onlyFirstTurns
-                          ? ` · Ход ≤ ${ability.onlyFirstTurns}`
-                          : ''}
-                        {ability.onlyAfterTurn
-                          ? ` · Ход > ${ability.onlyAfterTurn}`
-                          : ''}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+                      <div className="flex flex-1 flex-col justify-between gap-2 p-3 pt-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <Icon
+                              className={`h-4 w-4 shrink-0 ${
+                                isSelected ? 'text-[var(--text-main)]' : 'text-[var(--text-secondary)]'
+                              }`}
+                              strokeWidth={2}
+                            />
+                            <div className="min-w-0">
+                              <span className="flex items-center gap-1 font-mono text-[9px] font-medium leading-none text-[var(--text-secondary)]">
+                                <span
+                                  aria-hidden="true"
+                                  style={{ backgroundColor: cat.accent }}
+                                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                />
+                                <span>{cat.label}</span>
+                              </span>
+                              <span className="font-display mt-0.5 block truncate text-[13px] font-bold text-[var(--text-main)]">
+                                {ability.name}
+                              </span>
+                            </div>
+                          </div>
+
+                          <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-[var(--text-secondary)]">
+                            {ability.description}
+                          </p>
+                        </div>
+
+                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                          {targetingLabel} · {limitLabel}
+                          {ability.onlyFirstTurns
+                            ? ` · Ход ≤ ${ability.onlyFirstTurns}`
+                            : ''}
+                          {ability.onlyAfterTurn
+                            ? ` · Ход > ${ability.onlyAfterTurn}`
+                            : ''}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -729,20 +688,20 @@ export function MatchSetupModal({
           style={{
             paddingBottom: 'max(0.875rem, env(safe-area-inset-bottom, 0px))',
           }}
-          className="sticky bottom-0 z-30 flex shrink-0 flex-col justify-between gap-2.5 border-t border-[#2c2c35] bg-[#1e1e24]/98 px-4 pt-3 backdrop-blur-md sm:flex-row sm:items-center sm:px-6 sm:py-3.5"
+          className="sticky bottom-0 z-30 flex shrink-0 flex-col justify-between gap-2.5 border-t border-[var(--border-main)] bg-[var(--bg-card)] px-4 pt-3 sm:flex-row sm:items-center sm:px-6 sm:py-3.5"
         >
-          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#9ca3af] sm:gap-2 sm:text-xs">
-            <span className="text-white">
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--text-secondary)] sm:gap-2 sm:text-xs">
+            <span className="text-[var(--text-main)]">
               {selectedOpponentMode === OPPONENT_MODES.BOT
                 ? `${activeBotProfile.name} (${activeBotProfile.rating})`
                 : 'Pass & Play'}
             </span>
-            <span className="text-[#4b5563]">·</span>
-            <span className="text-white">{activeModeConfig?.name}</span>
-            <span className="text-[#4b5563]">·</span>
-            <span className="text-white">{activeTimeControl.label}</span>
-            <span className="text-[#4b5563]">·</span>
-            <span className={canStart ? 'text-[#26c2a3]' : ''}>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span className="text-[var(--text-main)]">{activeModeConfig?.name}</span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span className="text-[var(--text-main)]">{activeTimeControl.label}</span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span className={canStart ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}>
               {isDraftMode
                 ? 'Драфт (4 раунда)'
                 : canStart

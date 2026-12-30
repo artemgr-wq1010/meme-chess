@@ -8,6 +8,62 @@ const SETTINGS_CHANGE_EVENT = 'meme_chess_settings_change';
 
 const VALID_BOARD_THEMES = new Set(['slate', 'classic', 'walnut']);
 
+export const UI_THEMES = Object.freeze([
+  Object.freeze({
+    id: 'graphite',
+    name: 'Тёплый графит',
+    sidebar: '#262421',
+    main: '#302e2b',
+    card: '#383531',
+  }),
+  Object.freeze({
+    id: 'charcoal',
+    name: 'Нейтральный',
+    sidebar: '#141518',
+    main: '#1c1d21',
+    card: '#24262b',
+  }),
+  Object.freeze({
+    id: 'black',
+    name: 'Чёрный',
+    sidebar: '#050506',
+    main: '#0b0b0d',
+    card: '#141418',
+  }),
+  Object.freeze({
+    id: 'slate',
+    name: 'Сине-серый',
+    sidebar: '#151a23',
+    main: '#1e2430',
+    card: '#262e3d',
+  }),
+  Object.freeze({
+    id: 'light',
+    name: 'Светлый',
+    sidebar: '#dedbd4',
+    main: '#eae8e3',
+    card: '#ffffff',
+  }),
+]);
+
+export const UI_ACCENTS = Object.freeze([
+  Object.freeze({ id: 'green', name: 'Зелёный', swatch: '#81b64c' }),
+  Object.freeze({ id: 'blue', name: 'Синий', swatch: '#3b82f6' }),
+  Object.freeze({ id: 'teal', name: 'Бирюзовый', swatch: '#26c2a3' }),
+  Object.freeze({ id: 'purple', name: 'Фиолетовый', swatch: '#8b5cf6' }),
+  Object.freeze({ id: 'amber', name: 'Янтарный', swatch: '#e09f24' }),
+  Object.freeze({ id: 'red', name: 'Красный', swatch: '#e05252' }),
+  Object.freeze({
+    id: 'mono',
+    name: 'Монохром',
+    swatch: '#f4f4f5',
+    swatchLight: '#18181b',
+  }),
+]);
+
+export const DEFAULT_UI_THEME_ID = 'graphite';
+export const DEFAULT_UI_ACCENT_ID = 'green';
+
 export const PIECE_SETS = Object.freeze([
   Object.freeze({
     id: 'cburnett',
@@ -32,6 +88,9 @@ export const PIECE_SETS = Object.freeze([
 export const DEFAULT_PIECE_SET_ID = 'cburnett';
 
 export const DEFAULT_SETTINGS = Object.freeze({
+  uiTheme: DEFAULT_UI_THEME_ID,
+  uiAccent: DEFAULT_UI_ACCENT_ID,
+  uiGlow: false,
   boardTheme: 'slate',
   pieceSet: DEFAULT_PIECE_SET_ID,
   showCoordinates: true,
@@ -57,6 +116,14 @@ export function getPieceSetById(pieceSetId) {
 }
 
 function normalizeSettings(raw = {}) {
+  const uiTheme = UI_THEMES.some((t) => t.id === raw.uiTheme)
+    ? raw.uiTheme
+    : DEFAULT_SETTINGS.uiTheme;
+
+  const uiAccent = UI_ACCENTS.some((a) => a.id === raw.uiAccent)
+    ? raw.uiAccent
+    : DEFAULT_SETTINGS.uiAccent;
+
   const boardTheme = VALID_BOARD_THEMES.has(raw.boardTheme)
     ? raw.boardTheme
     : DEFAULT_SETTINGS.boardTheme;
@@ -66,6 +133,10 @@ function normalizeSettings(raw = {}) {
     : DEFAULT_SETTINGS.pieceSet;
 
   return Object.freeze({
+    uiTheme,
+    uiAccent,
+    uiGlow:
+      typeof raw.uiGlow === 'boolean' ? raw.uiGlow : DEFAULT_SETTINGS.uiGlow,
     boardTheme,
     pieceSet,
     showCoordinates:
@@ -97,6 +168,16 @@ function normalizeSettings(raw = {}) {
   });
 }
 
+export function applyUiThemeToDocument(settings) {
+  if (typeof document === 'undefined' || !document.documentElement) {
+    return;
+  }
+  const root = document.documentElement;
+  root.setAttribute('data-ui-theme', settings.uiTheme);
+  root.setAttribute('data-ui-accent', settings.uiAccent);
+  root.setAttribute('data-ui-glow', settings.uiGlow ? 'on' : 'off');
+}
+
 function readSettingsFromStorage() {
   if (typeof window === 'undefined' || !window.localStorage) {
     return DEFAULT_SETTINGS;
@@ -116,7 +197,6 @@ function readSettingsFromStorage() {
   }
 
   // Always honor existing legacy keys so prior user preferences are preserved
-  // and stay consistent if anything writes directly to them.
   try {
     const legacyTheme = window.localStorage.getItem(LEGACY_BOARD_THEME_KEY);
     if (legacyTheme && VALID_BOARD_THEMES.has(legacyTheme)) {
@@ -140,8 +220,11 @@ function readSettingsFromStorage() {
 }
 
 let currentSettings = readSettingsFromStorage();
+applyUiThemeToDocument(currentSettings);
 
 function persistSettings(next, prev) {
+  applyUiThemeToDocument(next);
+
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
@@ -233,6 +316,7 @@ if (typeof window !== 'undefined') {
       event.key === LEGACY_VFX_ENABLED_KEY
     ) {
       currentSettings = readSettingsFromStorage();
+      applyUiThemeToDocument(currentSettings);
       notifyListeners();
     }
   });

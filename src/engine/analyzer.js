@@ -336,7 +336,7 @@ function getAbilityComment(abilityId, badge, enemyCapturedDelta) {
     case 'peter_first':
       return 'Дебют Петра I: король оставил двойника на троне и тайно скрылся среди пешек!';
     case 'interrogation':
-      return 'Допрос притянул фигуру соперника к королю и оглушил на 1 ход.';
+      return 'Допрос притянул пешку соперника к королю и оглушил на 1 ход.';
     case 'giant_fan':
       return enemyCapturedDelta >= 2
         ? 'Гигантский вентилятор сдул сразу несколько фигур за край доски!'

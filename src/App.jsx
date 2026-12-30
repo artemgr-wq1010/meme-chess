@@ -4,6 +4,7 @@ import {
   CardsPage,
   HomePage,
   LeaderboardPage,
+  OnlineLobbyPage,
   PlayPage,
   PuzzlesPage,
   SettingsPage,
@@ -16,6 +17,7 @@ export function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/play" element={<PlayPage />} />
+          <Route path="/online" element={<OnlineLobbyPage />} />
           <Route path="/puzzles" element={<PuzzlesPage />} />
           <Route path="/puzzles/:puzzleId" element={<PuzzlesPage />} />
           <Route path="/cards" element={<CardsPage />} />

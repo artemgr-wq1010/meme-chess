@@ -20,13 +20,17 @@ const NAV_ITEMS = [
 function BrandEmblem() {
   return (
     <span
-      className="grid h-9 w-9 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-lg border border-[#26c2a3]/65 bg-[#16161a] shadow-md shadow-[#26c2a3]/20"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--border-main)] bg-[var(--bg-card)] text-[var(--accent)]"
       aria-hidden="true"
     >
-      <span className="bg-[#26c2a3]" />
-      <span className="bg-[#1e1e24]" />
-      <span className="bg-[#1e1e24]" />
-      <span className="bg-[#f3f4f6]" />
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className="h-4 w-4"
+        aria-hidden="true"
+      >
+        <path d="M5 4h3v3h2.5V4h3v3H16V4h3v6l-2 2v5l2 2v1H5v-1l2-2v-5l-2-2V4z" />
+      </svg>
     </span>
   );
 }
@@ -38,34 +42,33 @@ export function Navigation({ expanded, onToggleExpanded, hideMobileNav = false }
       <aside
         aria-label="Основная навигация"
         className={[
-          'fixed inset-y-0 left-0 z-40 hidden flex-col justify-between border-r border-[#2c2c35]/90 bg-[#121215]/95 backdrop-blur-md transition-[width] duration-200 md:flex',
+          'fixed inset-y-0 left-0 z-40 hidden flex-col justify-between border-r border-[var(--border-main)] bg-[var(--bg-sidebar)] transition-[width] duration-200 md:flex',
           expanded ? 'w-[204px]' : 'w-[72px]',
         ].join(' ')}
       >
-        <div className="flex flex-col gap-2.5 p-3">
-          {/* Brand logo -> Home */}
+        <div className="flex flex-col gap-3 p-3">
+          {/* Minimal brand logo -> Home */}
           <Link
             to="/"
             title="Мемные шахматы — Главная"
             className={[
-              'mb-2 flex items-center gap-3 rounded-xl px-2 py-2 text-[#f3f4f6] transition-colors hover:bg-[#1e1e24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
+              'mb-1 flex items-center gap-2.5 rounded-lg px-2 py-2 text-[var(--text-main)] transition-colors hover:bg-[var(--bg-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
               expanded ? 'justify-start' : 'justify-center',
             ].join(' ')}
           >
             <BrandEmblem />
             {expanded && (
               <div className="min-w-0">
-                <span className="font-display block truncate text-[15px] font-extrabold leading-tight tracking-tight text-white">
+                <span className="font-display block truncate text-[15px] font-extrabold leading-tight tracking-tight text-[var(--text-main)]">
                   Мемные
                 </span>
-                <span className="block truncate font-mono text-[10px] font-semibold tracking-[0.18em] text-[#26c2a3] uppercase">
+                <span className="block truncate font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase">
                   Шахматы
                 </span>
               </div>
             )}
           </Link>
 
-          {/* 4 primary routes */}
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -74,11 +77,11 @@ export function Navigation({ expanded, onToggleExpanded, hideMobileNav = false }
                 title={!expanded ? label : undefined}
                 className={({ isActive }) =>
                   [
-                    'group relative flex h-11 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#26c2a3]',
+                    'group relative flex h-10 items-center gap-3 overflow-hidden rounded-md px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                     expanded ? 'justify-start' : 'justify-center',
                     isActive
-                      ? 'bg-[#22222b] text-white shadow-inner shadow-black/25'
-                      : 'text-[#9ca3af] hover:bg-[#1b1b22] hover:text-[#f3f4f6]',
+                      ? 'bg-[var(--bg-card)] text-[var(--text-main)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-card)]/70 hover:text-[var(--text-main)]',
                   ].join(' ')
                 }
               >
@@ -87,12 +90,14 @@ export function Navigation({ expanded, onToggleExpanded, hideMobileNav = false }
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-1.5 bottom-1.5 left-0 w-[3.5px] rounded-r-full bg-[#26c2a3] shadow-[0_0_10px_rgba(38,194,163,0.75)]"
+                        className="ui-accent-glow-sm absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r-full bg-[var(--accent)]"
                       />
                     )}
                     <Icon
-                      className={`h-5 w-5 shrink-0 transition-colors ${
-                        isActive ? 'text-[#26c2a3]' : 'text-[#8b92a1] group-hover:text-[#e5e7eb]'
+                      className={`h-[18px] w-[18px] shrink-0 transition-colors ${
+                        isActive
+                          ? 'text-[var(--accent)]'
+                          : 'text-[var(--text-muted)] group-hover:text-[var(--text-main)]'
                       }`}
                       strokeWidth={isActive ? 2.2 : 1.9}
                     />
@@ -107,14 +112,14 @@ export function Navigation({ expanded, onToggleExpanded, hideMobileNav = false }
         </div>
 
         {/* Collapse / expand sidebar toggle */}
-        <div className="border-t border-[#2c2c35]/70 p-3">
+        <div className="border-t border-[var(--border-main)] p-3">
           <button
             type="button"
             onClick={onToggleExpanded}
             aria-label={expanded ? 'Свернуть боковую панель' : 'Развернуть боковую панель'}
             title={expanded ? 'Свернуть' : 'Развернуть'}
             className={[
-              'flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-[#7c8392] transition-colors hover:bg-[#1e1e24] hover:text-[#f3f4f6]',
+              'flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-3 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-card)] hover:text-[var(--text-main)]',
               expanded ? 'justify-start' : 'justify-center',
             ].join(' ')}
           >
@@ -130,12 +135,12 @@ export function Navigation({ expanded, onToggleExpanded, hideMobileNav = false }
         </div>
       </aside>
 
-      {/* Mobile fixed bottom navigation bar (5 items neatly fitted at 360px + safe-area) */}
+      {/* Mobile fixed bottom navigation bar */}
       {!hideMobileNav && (
         <nav
           aria-label="Мобильная навигация"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-          className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#2c2c35] bg-[#121215]/96 backdrop-blur-md md:hidden"
+          className="fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--border-main)] bg-[var(--bg-sidebar)] md:hidden"
         >
           <div className="grid h-[60px] grid-cols-5 items-center px-0.5">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
@@ -145,7 +150,9 @@ export function Navigation({ expanded, onToggleExpanded, hideMobileNav = false }
                 className={({ isActive }) =>
                   [
                     'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-semibold transition-colors',
-                    isActive ? 'text-[#26c2a3]' : 'text-[#9ca3af] hover:text-[#f3f4f6]',
+                    isActive
+                      ? 'text-[var(--accent)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
                   ].join(' ')
                 }
               >
@@ -154,10 +161,13 @@ export function Navigation({ expanded, onToggleExpanded, hideMobileNav = false }
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-0 right-2 left-2 h-[2.5px] rounded-b-full bg-[#26c2a3]"
+                        className="absolute top-0 right-2 left-2 h-[2.5px] rounded-b-full bg-[var(--accent)]"
                       />
                     )}
-                    <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={isActive ? 2.2 : 1.8} />
+                    <Icon
+                      className="h-[18px] w-[18px] shrink-0"
+                      strokeWidth={isActive ? 2.2 : 1.8}
+                    />
                     <span className="font-display max-w-full whitespace-nowrap leading-none tracking-tight">
                       {label}
                     </span>

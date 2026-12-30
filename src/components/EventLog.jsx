@@ -126,7 +126,7 @@ function MoveCell({ entry }) {
       <span
         title={formatCompactEntry(entry)}
         className={`truncate ${
-          isAbility ? 'font-medium text-[#26c2a3]' : 'text-[#e5e7eb]'
+          isAbility ? 'font-semibold text-[var(--accent)]' : 'text-[var(--text-main)]'
         }`}
       >
         {formatCompactEntry(entry)}
@@ -162,7 +162,7 @@ function RowLogNotes({ row }) {
         <span
           key={note.key}
           className={`text-[10px] leading-snug ${
-            note.tone === 'danger' ? 'text-[#f87171]' : 'text-[#26c2a3]'
+            note.tone === 'danger' ? 'text-[var(--text-cost-missing)]' : 'text-[var(--text-secondary)]'
           }`}
         >
           {note.text}
@@ -188,24 +188,24 @@ export function EventLog({ entries = [], variant = 'embedded' }) {
   // Embedded 2-column Chess.com log inside the right desktop panel (flex-1 so panel matches board height)
   if (variant === 'embedded') {
     return (
-      <div className="flex min-h-[140px] flex-1 flex-col overflow-hidden border-b border-[#2c2c35]">
+      <div className="flex min-h-[140px] flex-1 flex-col overflow-hidden border-b border-[var(--border-main)]">
         <div className="flex shrink-0 items-center justify-between px-4 py-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#9ca3af] uppercase">
-            <ScrollText className="h-3.5 w-3.5 text-[#26c2a3]" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+            <ScrollText className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
             <span>Ходы партии</span>
           </div>
-          <span className="rounded bg-[#121215] px-1.5 py-0.5 font-mono text-[11px] text-[#9ca3af]">
+          <span className="rounded bg-[var(--bg-sidebar)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
             {entries.length}
           </span>
         </div>
 
         <div
           ref={scrollRef}
-          className="min-h-0 flex-1 overflow-y-auto bg-[#121215] px-2 py-1.5 font-mono text-xs"
+          className="min-h-0 flex-1 overflow-y-auto bg-[var(--bg-sidebar)] px-2 py-1.5 font-mono text-xs"
         >
           {rows.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <span className="text-xs text-[#6b7280]">
+              <span className="text-xs text-[var(--text-muted)]">
                 1. Сделайте первый ход
               </span>
             </div>
@@ -215,17 +215,17 @@ export function EventLog({ entries = [], variant = 'embedded' }) {
                 row.fullWidth ? (
                   <div
                     key={`fw-${row.fullWidth.moveNumber}`}
-                    className="rounded bg-[#1e1e24] px-2 py-1 text-center text-[11px] text-[#26c2a3]"
+                    className="rounded bg-[var(--bg-card)] px-2 py-1 text-center text-[11px] text-[var(--text-main)]"
                   >
                     {formatCompactEntry(row.fullWidth)}
                   </div>
                 ) : (
                   <div
                     key={`row-${row.number}`}
-                    className="rounded px-2 py-1 odd:bg-[#17171c]"
+                    className="rounded px-2 py-1 odd:bg-[var(--bg-row-alt)]"
                   >
                     <div className="grid grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-1.5">
-                      <span className="text-[11px] text-[#6b7280]">
+                      <span className="text-[11px] text-[var(--text-muted)]">
                         {row.number}.
                       </span>
                       <MoveCell entry={row.white} />
@@ -244,24 +244,24 @@ export function EventLog({ entries = [], variant = 'embedded' }) {
 
   // Mobile ultra-compact collapsible 2-column log
   return (
-    <div className="overflow-hidden rounded-lg border border-[#2c2c35] bg-[#1e1e24]">
+    <div className="overflow-hidden rounded-lg border border-[var(--border-main)] bg-[var(--bg-card)]">
       <button
         type="button"
         onClick={() => setMobileOpen((prev) => !prev)}
         aria-expanded={mobileOpen}
         aria-controls="mobile-event-log-body"
-        className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-[#25252d]"
+        className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-card-hover)]"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <ScrollText className="h-3.5 w-3.5 shrink-0 text-[#26c2a3]" />
-          <span className="shrink-0 text-xs font-semibold text-[#f3f4f6]">
+          <ScrollText className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
+          <span className="shrink-0 text-xs font-semibold text-[var(--text-main)]">
             Ходы
           </span>
-          <span className="shrink-0 font-mono text-[11px] text-[#6b7280]">
+          <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
             ({entries.length})
           </span>
           {!mobileOpen && latestEntry && (
-            <span className="truncate font-mono text-[11px] text-[#9ca3af]">
+            <span className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
               {formatCompactEntry(latestEntry)}
             </span>
           )}
@@ -272,7 +272,7 @@ export function EventLog({ entries = [], variant = 'embedded' }) {
             <EvaluationPill evaluation={latestEntry.evaluation} />
           )}
           <ChevronDown
-            className={`h-4 w-4 text-[#9ca3af] transition-transform duration-150 ${
+            className={`h-4 w-4 text-[var(--text-secondary)] transition-transform duration-150 ${
               mobileOpen ? 'rotate-180' : ''
             }`}
           />
@@ -283,10 +283,10 @@ export function EventLog({ entries = [], variant = 'embedded' }) {
         <div
           id="mobile-event-log-body"
           ref={scrollRef}
-          className="max-h-40 overflow-y-auto border-t border-[#2c2c35] bg-[#121215] px-2 py-1.5 font-mono text-xs"
+          className="max-h-40 overflow-y-auto border-t border-[var(--border-main)] bg-[var(--bg-sidebar)] px-2 py-1.5 font-mono text-xs"
         >
           {rows.length === 0 ? (
-            <p className="py-4 text-center text-xs text-[#6b7280]">
+            <p className="py-4 text-center text-xs text-[var(--text-muted)]">
               Ходы появятся здесь
             </p>
           ) : (
@@ -295,17 +295,17 @@ export function EventLog({ entries = [], variant = 'embedded' }) {
                 row.fullWidth ? (
                   <div
                     key={`mfw-${row.fullWidth.moveNumber}`}
-                    className="rounded bg-[#1e1e24] px-2 py-1 text-center text-[11px] text-[#26c2a3]"
+                    className="rounded bg-[var(--bg-card)] px-2 py-1 text-center text-[11px] text-[var(--text-main)]"
                   >
                     {formatCompactEntry(row.fullWidth)}
                   </div>
                 ) : (
                   <div
                     key={`mrow-${row.number}`}
-                    className="rounded px-2 py-1 odd:bg-[#17171c]"
+                    className="rounded px-2 py-1 odd:bg-[var(--bg-row-alt)]"
                   >
                     <div className="grid grid-cols-[26px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-1.5">
-                      <span className="text-[11px] text-[#6b7280]">
+                      <span className="text-[11px] text-[var(--text-muted)]">
                         {row.number}.
                       </span>
                       <MoveCell entry={row.white} />
